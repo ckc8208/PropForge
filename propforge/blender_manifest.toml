@@ -1,0 +1,24 @@
+schema_version = "1.0.0"
+
+id = "propforge"
+version = "0.1.0"
+name = "PropForge"
+tagline = "Review renders, UV0 audit and FBX export for static game props"
+maintainer = "PropForge contributors"
+type = "add-on"
+
+blender_version_min = "5.3.0"
+
+# SPDX identifier required by the Blender extensions platform.
+license = [
+  "SPDX:GPL-3.0-or-later",
+]
+copyright = [
+  "2026 PropForge contributors",
+]
+
+tags = ["3D View", "Import-Export", "Render", "UV"]
+
+# No network access and no external Python wheels are used.
+[permissions]
+files = "Write renders, UV reports and FBX files next to the .blend"

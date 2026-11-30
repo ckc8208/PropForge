@@ -14,7 +14,9 @@ param(
     [string]$Blender = $env:BLENDER_EXE,
     [switch]$Fast,
     [switch]$AllowOtherVersion,
-    [switch]$VerboseTests
+    [switch]$VerboseTests,
+    [ValidateSet('baseline', 'extension', 'all')]
+    [string]$Suite = 'baseline'
 )
 $ErrorActionPreference = 'Stop'
 
@@ -28,7 +30,9 @@ if (-not $Blender -or -not (Test-Path -LiteralPath $Blender)) {
 }
 
 $repo   = Split-Path -Parent $PSScriptRoot
-$runner = Join-Path $PSScriptRoot 'blender_baseline\run_baseline.py'
+$runners = @()
+if ($Suite -in 'baseline', 'all')  { $runners += Join-Path $PSScriptRoot 'blender_baseline\run_baseline.py' }
+if ($Suite -in 'extension', 'all') { $runners += Join-Path $PSScriptRoot 'extension\run_extension.py' }
 if ($AllowOtherVersion) { $env:PROPFORGE_ALLOW_OTHER_VERSION = '1' }
 
 $extra = @()
@@ -37,8 +41,12 @@ if ($VerboseTests) { $extra += '-v' }
 
 Push-Location $repo
 try {
-    & $Blender --background --factory-startup --python $runner -- @extra
-    exit $LASTEXITCODE
+    $worst = 0
+    foreach ($runner in $runners) {
+        & $Blender --background --factory-startup --python $runner -- @extra
+        if ($LASTEXITCODE -ne 0) { $worst = $LASTEXITCODE }
+    }
+    exit $worst
 } finally {
     Pop-Location
 }

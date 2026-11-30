@@ -11,6 +11,8 @@ Target: **Blender 5.3** (the prototype's own docstring says 5.2.x / API 4.2+; th
 
 ## Layout
 - `blender_prop_review_updated.py` – single-file prototype (sidebar: N > Review). Operators: `prop_review.render`, `.uv_check`, `.export`.
+- `propforge/` – v0.1.0 Blender extension (manifest + modules, GPL-3.0-or-later). Operators `propforge.render/.uv_check/.export`. Code is derived verbatim from the prototype; never import the prototype from it.
+- `tests/extension/` – extension regression tests (`run_extension.py`, `test_ext_*.py`); run with `run_tests.ps1 -Suite extension|all`.
 - `tests/run_tests.ps1` – headless test launcher.
 - `tests/blender_baseline/` – unittest suites that run inside Blender (`run_baseline.py` is the entry point, `common.py` loads the prototype by path without registering it).
 - `tests/_output/` – generated .blend/PNG/FBX files (git-ignored).
