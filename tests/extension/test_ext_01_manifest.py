@@ -23,7 +23,7 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual(self.m["id"], C.PACKAGE_DIR.name)
         self.assertRegex(self.m["id"], r"^[a-z][a-z0-9_]*$")
         self.assertEqual(self.m["name"], "PropForge")
-        self.assertEqual(self.m["version"], "0.1.0")
+        self.assertEqual(self.m["version"], C.VERSION)
         self.assertRegex(self.m["version"], r"^\d+\.\d+\.\d+$")
         self.assertEqual(self.m["type"], "add-on")
         self.assertEqual(self.m["schema_version"], "1.0.0")

@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""PropForge: review renders, UV0 audit and static-mesh FBX export for Unreal.
+"""PropForge: review renders, UV0 audit, topology checks and static-mesh export
+(Unreal, Unity, Godot), with batch processing.
 
 Blender extension (see blender_manifest.toml). Derived from the PropForge
 single-file prototype ``blender_prop_review_updated.py``; see README/LICENSE.

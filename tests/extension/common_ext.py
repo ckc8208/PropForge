@@ -17,7 +17,11 @@ BASELINE_SHA = REPO / "tests" / "baseline_original.sha256"
 OUTPUT = REPO / "tests" / "_output"
 PKG_NAME = "propforge_ext_under_test"
 EXPECTED_MODULES = ("__init__", "constants", "utils", "stage", "render", "uv_geometry",
-                    "uv_audit", "export", "operators", "properties", "ui")
+                    "uv_audit", "export", "operators", "properties", "ui",
+                    "settings", "topology_geometry", "topology", "presets", "batch")
+VERSION = "0.2.0"
+# Modules that must stay importable without Blender's bpy (pure Python logic).
+PURE_MODULES = ("uv_geometry", "settings", "topology_geometry", "presets", "batch")
 
 _pkg = None
 _proto = None
@@ -62,6 +66,20 @@ def add_cube(name="TestCube", size=2.0):
     bpy.ops.mesh.primitive_cube_add(size=size, location=(0, 0, 0))
     obj = bpy.context.active_object
     obj.name = name
+    obj.select_set(True)
+    bpy.context.view_layer.objects.active = obj
+    return obj
+
+
+def make_mesh_object(name, verts, faces, edges=()):
+    """Linked, selected, active mesh object built from raw data (no validation/cleanup)."""
+    mesh = bpy.data.meshes.new(name)
+    mesh.from_pydata(verts, list(edges), faces)
+    mesh.update()
+    obj = bpy.data.objects.new(name, mesh)
+    bpy.context.scene.collection.objects.link(obj)
+    for other in bpy.context.selected_objects:
+        other.select_set(False)
     obj.select_set(True)
     bpy.context.view_layer.objects.active = obj
     return obj

@@ -8,6 +8,7 @@ from pathlib import Path
 import bpy
 from mathutils import Matrix, Vector
 
+from .presets import get_preset
 from .stage import _snapshot, _temporary_stage
 from .utils import _folder, _meters_per_unit, _object_mode, _safe_name
 
@@ -36,25 +37,40 @@ def _transform_mesh(mesh, matrix):
         mesh.update()
 
 
-def _fbx_operator():
+def _exporter_operator(preset):
+    name = preset.operator
     try:
-        bpy.ops.export_scene.fbx.get_rna_type()
+        getattr(bpy.ops.export_scene, name).get_rna_type()
     except Exception:
-        # This is Blender's bundled FBX module, not a network install.
+        # This is a bundled Blender module, not a network install.
         try:
             import addon_utils
-            addon_utils.enable('io_scene_fbx', default_set=False, persistent=False)
-            bpy.ops.export_scene.fbx.get_rna_type()
+            addon_utils.enable(preset.addon, default_set=False, persistent=False)
+            getattr(bpy.ops.export_scene, name).get_rna_type()
         except Exception as exc:
-            raise RuntimeError("Enable Blender's bundled FBX (Legacy) / FBX exporter in Preferences > Add-ons.") from exc
-    return bpy.ops.export_scene.fbx
+            raise RuntimeError(f"Enable Blender's bundled {preset.label} exporter "
+                               f"({preset.addon}) in Preferences > Add-ons.") from exc
+    return getattr(bpy.ops.export_scene, name)
+
+
+def _fbx_operator():
+    return _exporter_operator(get_preset('UNREAL'))
 
 
 def _export_unreal(context, src):
+    return _export_asset(context, src, 'UNREAL')
+
+
+def _export_asset(context, src, preset_key='UNREAL'):
+    """Export `src` with an engine preset (UNREAL, UNITY or GODOT); return the file path."""
+    preset = get_preset(preset_key)
     folder = _folder('export', src)
-    output = folder / (_safe_name(src.name) + '.fbx')
+    if preset.subfolder:
+        folder = folder / preset.subfolder
+        folder.mkdir(parents=True, exist_ok=True)
+    output = folder / (_safe_name(src.name) + preset.extension)
     unit_scale = _meters_per_unit(context.scene)
-    operator = _fbx_operator()
+    operator = _exporter_operator(preset)
     with _object_mode(context), _temporary_stage(context) as stage:
         obj, world_matrix = _snapshot(context, src, stage)
         # Origin becomes (0,0,0), without translating the shape relative to its pivot.
@@ -71,27 +87,19 @@ def _export_unreal(context, src):
         stage.layer.update()
         with tempfile.TemporaryDirectory(prefix='.fbx_', dir=str(folder)) as work:
             staged = Path(work) / output.name
-            args = dict(filepath=str(staged), check_existing=False,
-                        use_selection=True, object_types={'MESH'},
-                        global_scale=1.0, apply_unit_scale=True,
-                        apply_scale_options='FBX_SCALE_UNITS',
-                        axis_forward='-Y', axis_up='Z',
-                        use_space_transform=True, bake_space_transform=True,
-                        use_mesh_modifiers=False, mesh_smooth_type='FACE',
-                        use_triangles=True, use_tspace=False,
-                        bake_anim=False, add_leaf_bones=False,
-                        path_mode='STRIP', embed_textures=False,
-                        use_custom_props=False)
+            args = dict(preset.args, filepath=str(staged))
             required = set(args)
             available = set(operator.get_rna_type().properties.keys())
             missing = required - available
             if missing:
-                raise RuntimeError("This FBX exporter lacks required settings: " + ', '.join(sorted(missing)))
+                raise RuntimeError(f"This {preset.label} exporter lacks required settings: "
+                                   + ', '.join(sorted(missing)))
             with context.temp_override(scene=stage.scene, view_layer=stage.layer,
                                        active_object=obj, object=obj,
                                        selected_objects=[obj], selected_editable_objects=[obj]):
                 result = operator(**args)
             if 'FINISHED' not in result or not staged.is_file() or staged.stat().st_size == 0:
-                raise RuntimeError("FBX export did not finish. No existing FBX was replaced.")
+                raise RuntimeError(f"{preset.extension} export did not finish. "
+                                   "No existing file was replaced.")
             os.replace(staged, output)
     return output

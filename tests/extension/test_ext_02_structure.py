@@ -68,15 +68,16 @@ class StructureTests(unittest.TestCase):
                 if isinstance(node, ast.ImportFrom) and node.level:
                     self.assertEqual(node.level, 1, path.name)
 
-    def test_uv_geometry_is_pure_python(self):
-        tree = ast.parse((C.PACKAGE_DIR / "uv_geometry.py").read_text(encoding="utf-8"))
-        roots = set()
-        for node in ast.walk(tree):
-            if isinstance(node, ast.Import):
-                roots |= {a.name.split(".")[0] for a in node.names}
-            elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
-                roots.add(node.module.split(".")[0])
-        self.assertFalse({"bpy", "bmesh", "mathutils"} & roots)
+    def test_pure_modules_do_not_use_blender(self):
+        for module in C.PURE_MODULES:
+            tree = ast.parse((C.PACKAGE_DIR / f"{module}.py").read_text(encoding="utf-8"))
+            roots = set()
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Import):
+                    roots |= {a.name.split(".")[0] for a in node.names}
+                elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+                    roots.add(node.module.split(".")[0])
+            self.assertFalse({"bpy", "bmesh", "mathutils"} & roots, module)
 
     def test_original_prototype_unchanged(self):
         expected = C.BASELINE_SHA.read_text(encoding="utf-8").split()[0].upper()

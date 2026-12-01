@@ -31,9 +31,13 @@ class RegisterTests(unittest.TestCase):
     def test_operator_idnames_and_labels_preserved(self):
         ops = C.submodule("operators")
         got = {c.bl_idname: c.bl_label for c in ops.CLASSES}
-        self.assertEqual(got, {"propforge.render": "Review Renders",
-                               "propforge.uv_check": "UV Check",
-                               "propforge.export": "Export to Unreal"})
+        # The three v0.1.0 operators keep id and label; v0.2.0 adds three more.
+        v01 = {"propforge.render": "Review Renders",
+               "propforge.uv_check": "UV Check",
+               "propforge.export": "Export to Unreal"}
+        self.assertEqual({k: got.get(k) for k in v01}, v01)
+        self.assertEqual(set(got) - set(v01), {"propforge.topology_check",
+                                               "propforge.export_preset", "propforge.batch"})
 
     def test_register_is_idempotent(self):
         self.pkg.register()

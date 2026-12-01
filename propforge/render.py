@@ -12,10 +12,68 @@ from pathlib import Path
 import bpy
 from mathutils import Vector
 
-from .constants import (LOG_PREFIX, REVIEW_LIGHT_POWER_SCALE, RENDER_SAMPLES,
-                        RENDER_SIZE, VIEW_DIRECTIONS, WHITE_CLIP_LIMIT_PERCENT)
+from contextlib import contextmanager
+
+from .constants import (LOG_PREFIX, REVIEW_LIGHT_POWER_SCALE,
+                        VIEW_DIRECTIONS, WHITE_CLIP_LIMIT_PERCENT)
+from .settings import GPU_BACKENDS, RenderSettings, resolve_device
 from .stage import _snapshot, _temporary_stage
 from .utils import _folder, _meters_per_unit, _object_mode
+
+# ---------------------------- Render device ----------------------------
+
+def _gpu_backends(prefs):
+    """{backend: [non-CPU devices]} for back-ends this Blender/hardware offers."""
+    found = {}
+    for backend in GPU_BACKENDS:
+        try:
+            prefs.compute_device_type = backend  # TypeError when unsupported here
+            devices = [d for d in prefs.get_devices_for_type(backend) if d.type != 'CPU']
+        except Exception:
+            continue
+        if devices:
+            found[backend] = devices
+    return found
+
+
+@contextmanager
+def _render_device(settings):
+    """Yield {'device', 'backend', 'note'}; GPU preferences are restored on exit.
+
+    CPU requests never touch the user's preferences. A GPU request temporarily
+    selects the best back-end and enables its devices, then puts every
+    preference back exactly as it was (also on errors/cancel).
+    """
+    info = {'device': 'CPU', 'backend': None, 'note': ''}
+    if settings.device != 'GPU':
+        yield info
+        return
+    try:
+        prefs = bpy.context.preferences.addons['cycles'].preferences
+    except Exception:
+        info['note'] = 'Cycles preferences are unavailable; rendered on CPU instead.'
+        yield info
+        return
+    old_type = prefs.compute_device_type
+    old_use = []
+    try:
+        # Probing populates prefs.devices (lazily filled), so snapshot flags afterwards.
+        available = _gpu_backends(prefs)
+        old_use = [(device, device.use) for device in prefs.devices]
+        device, backend, note = resolve_device('GPU', available, old_type)
+        if backend is not None:
+            prefs.compute_device_type = backend
+            for dev in prefs.get_devices_for_type(backend):
+                dev.use = dev.type != 'CPU'
+        info.update(device=device, backend=backend, note=note)
+        yield info
+    finally:
+        try:
+            prefs.compute_device_type = old_type
+            for device, use in old_use:
+                device.use = use
+        except Exception:
+            pass
 
 # ---------------------------- Review renders ----------------------------
 
@@ -64,21 +122,22 @@ def _black_material(stage):
     return mat
 
 
-def _setup_render_scene(stage):
+def _setup_render_scene(stage, settings=None, device='CPU'):
+    settings = settings or RenderSettings()
     scene = stage.scene
     try:
         scene.render.engine = 'CYCLES'
     except Exception as exc:
         raise RuntimeError("Cycles is unavailable in this Blender build.") from exc
-    scene.cycles.device = 'CPU'  # No GPU preference changes; works without GPU setup.
-    scene.cycles.samples = RENDER_SAMPLES
+    scene.cycles.device = device  # 'GPU' only after _render_device found one.
+    scene.cycles.samples = settings.samples
     scene.cycles.seed = 0
     scene.cycles.use_animated_seed = False
     scene.cycles.use_denoising = True
     scene.cycles.use_adaptive_sampling = False
     scene.cycles.max_bounces = 8
     render = scene.render
-    render.resolution_x = render.resolution_y = RENDER_SIZE
+    render.resolution_x = render.resolution_y = settings.resolution
     render.resolution_percentage = 100
     render.pixel_aspect_x = render.pixel_aspect_y = 1.0
     render.image_settings.file_format = 'PNG'
@@ -322,7 +381,18 @@ def _review_asset_info(model, minimum, maximum, scene):
     }
 
 
-def _format_review_info(object_name, asset_info, clipping):
+def _format_render_settings(settings, device_info):
+    lines = ['', 'RENDER SETTINGS',
+             f'Requested device: {settings.device} | Used: {device_info["device"]}' +
+             (f' ({device_info["backend"]})' if device_info.get('backend') else ''),
+             f'Resolution: {settings.resolution} x {settings.resolution} px | '
+             f'Samples: {settings.samples} (silhouette mask: 16)']
+    if device_info.get('note'):
+        lines.append('NOTE: ' + device_info['note'])
+    return lines
+
+
+def _format_review_info(object_name, asset_info, clipping, render_info=None):
     width, depth, height = asset_info['dimensions_cm']
     lines = [
         'PROPFORGE REVIEW',
@@ -359,6 +429,8 @@ def _format_review_info(object_name, asset_info, clipping):
         'Matte clay: scene-linear base colour (0.5, 0.5, 0.5), roughness 1, metallic 0, specular 0.',
         'Only a temporary view-layer override is used; original material assignments are unchanged.',
     ])
+    if render_info is not None:
+        lines.extend(_format_render_settings(*render_info))
     return '\n'.join(lines) + '\n'
 
 
@@ -379,13 +451,18 @@ def _make_clay(stage, path):
         stage.layer.update()
 
 
-def _review_renders(context, src):
+def _review_renders(context, src, settings=None, device_report=None):
+    """Render the review set. `device_report`, if given, receives the device info dict."""
+    settings = settings or RenderSettings()
     folder = _folder('review', src)
     wm = context.window_manager
     wm.progress_begin(0, 6)
     clipping = []
     try:
-        with _object_mode(context), _temporary_stage(context) as stage:
+        with _object_mode(context), _temporary_stage(context) as stage, \
+                _render_device(settings) as device_info:
+            if device_report is not None:
+                device_report.update(device_info)
             model, matrix = _snapshot(context, src, stage)
             points = [matrix @ v.co for v in model.data.vertices]
             minimum = Vector(tuple(min(p[i] for p in points) for i in range(3)))
@@ -404,7 +481,7 @@ def _review_renders(context, src):
                 if slot.material is None:
                     slot.link = 'OBJECT'
                     slot.material = neutral
-            _setup_render_scene(stage)
+            _setup_render_scene(stage, settings, device_info['device'])
             camera, lights, distance = _camera_rig(stage, radius)
             stage.activate()
             # Stage files together: cancellation does not overwrite older renders.
@@ -433,7 +510,8 @@ def _review_renders(context, src):
                 _make_clay(stage, clay_path)
                 clipping.append(_check_saved_clipping(clay_path, three_quarter_mask))
                 (work / 'info.txt').write_text(
-                    _format_review_info(src.name, asset_info, clipping), encoding='utf-8')
+                    _format_review_info(src.name, asset_info, clipping,
+                                        (settings, device_info)), encoding='utf-8')
                 filenames = [v[0] for v in VIEW_DIRECTIONS] + [
                     '05_silhouette.png', '06_clay_three_quarter.png', 'info.txt']
                 for filename in filenames:

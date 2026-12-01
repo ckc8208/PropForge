@@ -31,7 +31,7 @@ def _folder(kind, obj, require_saved=True):
             raise RuntimeError("Save your .blend file first (File > Save As).")
         return None
     folder = Path(bpy.path.abspath("//")) / kind
-    if kind == "review":
+    if kind == "review" and obj is not None:  # obj=None: the shared //review root (batch summary)
         folder /= _safe_name(obj.name)
     folder.mkdir(parents=True, exist_ok=True)
     return folder

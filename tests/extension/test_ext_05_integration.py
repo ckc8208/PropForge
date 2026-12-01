@@ -111,7 +111,7 @@ class ExtensionBuildTests(unittest.TestCase):
         proc = self.run_blender("build", "--source-dir", str(C.PACKAGE_DIR),
                                 "--output-dir", str(out))
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
-        zips = list(out.glob("propforge-0.1.0*.zip"))
+        zips = list(out.glob(f"propforge-{C.VERSION}*.zip"))
         self.assertEqual(len(zips), 1, [z.name for z in out.iterdir()])
         names = set(zipfile.ZipFile(zips[0]).namelist())
         self.assertIn("blender_manifest.toml", names)

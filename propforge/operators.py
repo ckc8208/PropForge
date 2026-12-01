@@ -5,10 +5,23 @@ import traceback
 
 import bpy
 
-from .export import _export_unreal
+from .batch import STEP_ORDER, format_batch_summary, run_batch
+from .export import _export_asset, _export_unreal
+from .presets import get_preset, output_relative_path
 from .render import _clipping_line, _clipping_summary, _review_renders
+from .settings import settings_from_scene
+from .topology import _check_topology
 from .uv_audit import _audit_uv, _format_uv_report, _select_problem_faces
 from .utils import _active_mesh, _folder, _message, _safe_name
+
+
+def _write_report(src, filename, text):
+    """Write a report next to the .blend. Return its //-relative path, or None if unsaved."""
+    folder = _folder('review', src, require_saved=False)
+    if not folder:
+        return None
+    (folder / filename).write_text(text, encoding='utf-8')
+    return '//review/' + _safe_name(src.name) + '/' + filename
 
 
 class _MeshButton:
@@ -27,14 +40,18 @@ class PROPFORGE_OT_render(_MeshButton, bpy.types.Operator):
         try:
             src = _active_mesh(context)
             original_scene = context.scene
-            folder, clipping = _review_renders(context, src)
+            settings = settings_from_scene(original_scene)
+            device = {}
+            folder, clipping = _review_renders(context, src, settings, device)
             summary = _clipping_summary(clipping)
             passed = all(result['passed'] for result in clipping)
+            note = (' ' + device['note']) if device.get('note') else ''
             original_scene.propforge_last_action = (
-                'Saved 6 PNGs + info.txt in //review/' + _safe_name(src.name) + '. ' + summary)
-            self.report({'INFO'} if passed else {'WARNING'}, summary + ' Saved: ' + str(folder))
+                'Saved 6 PNGs + info.txt in //review/' + _safe_name(src.name) + '. ' + summary + note)
+            self.report({'INFO'} if passed else {'WARNING'}, summary + note + ' Saved: ' + str(folder))
             _message(context, 'Review renders saved',
-                     ['6 PNGs, 1024 x 1024 + info.txt', summary] +
+                     [f'6 PNGs, {settings.resolution} x {settings.resolution} + info.txt, '
+                      f'{settings.samples} samples, {device.get("device", "CPU")}', summary] +
                      [_clipping_line(result) for result in clipping] + [str(folder)],
                      'INFO' if passed else 'ERROR')
             return {'FINISHED'}
@@ -120,4 +137,171 @@ class PROPFORGE_OT_export(_MeshButton, bpy.types.Operator):
             return {'CANCELLED'}
 
 
-CLASSES = (PROPFORGE_OT_render, PROPFORGE_OT_uv_check, PROPFORGE_OT_export)
+class PROPFORGE_OT_topology_check(_MeshButton, bpy.types.Operator):
+    bl_idname = 'propforge.topology_check'
+    bl_label = 'Topology Check'
+    bl_description = ('Validate the evaluated mesh: non-manifold edges, degenerate faces, winding, '
+                      'loose and duplicate geometry, n-gons and open edges')
+
+    def execute(self, context):
+        try:
+            src = _active_mesh(context)
+            scene = context.scene
+            outcome = _check_topology(
+                context, src, scene.propforge_topology_allow_ngons,
+                scene.propforge_topology_allow_open, scene.propforge_topology_merge_distance)
+            name = 'Topology Review - ' + src.name
+            text = bpy.data.texts.get(name) or bpy.data.texts.new(name)
+            text.clear()
+            text.write(outcome['report'])
+            path_line = 'Full report: Text Editor > ' + text.name
+            try:
+                saved = _write_report(src, 'topology_report.txt', outcome['report'])
+                if saved:
+                    path_line = 'Full report: ' + saved
+            except OSError as exc:
+                self.report({'WARNING'}, str(exc))
+            scene.propforge_last_topology = src.name + '\n' + '\n'.join(outcome['summary'])
+            scene.propforge_last_action = path_line
+            self.report({'INFO'} if outcome['passed'] else {'WARNING'}, outcome['summary'][0] + '. ' + path_line)
+            _message(context, 'Topology Check', outcome['summary'] + [path_line],
+                     'INFO' if outcome['passed'] else 'ERROR')
+            return {'FINISHED'}
+        except Exception as exc:
+            traceback.print_exc()
+            self.report({'ERROR'}, str(exc))
+            return {'CANCELLED'}
+
+
+class PROPFORGE_OT_export_preset(_MeshButton, bpy.types.Operator):
+    bl_idname = 'propforge.export_preset'
+    bl_label = 'Export'
+    bl_description = 'Export the active mesh for the engine chosen in the Export preset (Unreal, Unity or Godot)'
+
+    def execute(self, context):
+        try:
+            src = _active_mesh(context)
+            original_scene = context.scene
+            preset = get_preset(original_scene.propforge_export_preset)
+            output = _export_asset(context, src, preset.key)
+            original_scene.propforge_last_action = 'Saved //export/' + output_relative_path(
+                preset, _safe_name(src.name))
+            self.report({'INFO'}, f'{preset.label} export saved: {output}')
+            _message(context, f'{preset.label} export', [str(output), *preset.notes,
+                     'Static mesh only. Original object unchanged.'])
+            return {'FINISHED'}
+        except Exception as exc:
+            traceback.print_exc()
+            self.report({'ERROR'}, str(exc))
+            return {'CANCELLED'}
+
+
+def _selected_meshes(context):
+    return sorted((o for o in context.selected_objects if o.type == 'MESH'), key=lambda o: o.name)
+
+
+def _batch_step(context, obj, step):
+    """Run one PropForge step on `obj` (already the active object). Return (ok, detail)."""
+    scene = context.scene
+    if step == 'topology':
+        outcome = _check_topology(
+            context, obj, scene.propforge_topology_allow_ngons,
+            scene.propforge_topology_allow_open, scene.propforge_topology_merge_distance)
+        _write_report(obj, 'topology_report.txt', outcome['report'])
+        detail = '; '.join(outcome['summary'][1:]) or 'no issues'
+        return outcome['passed'], detail
+    if step == 'uv':
+        size, tolerance = scene.propforge_texture_px, scene.propforge_density_tolerance
+        result = _audit_uv(obj, scene, size, tolerance)
+        _, report = _format_uv_report(obj, result, size, tolerance)
+        _write_report(obj, 'uv_report.txt', report)
+        count = len(result['selected'])
+        return count == 0, f'{count} problem faces' if count else 'no problem faces'
+    if step == 'render':
+        settings = settings_from_scene(scene)
+        device = {}
+        _, clipping = _review_renders(context, obj, settings, device)
+        return all(r['passed'] for r in clipping), _clipping_summary(clipping)
+    if step == 'export':
+        preset = get_preset(scene.propforge_export_preset)
+        output = _export_asset(context, obj, preset.key)
+        return True, f'{preset.label}: {output}'
+    raise ValueError('Unknown batch step ' + step)
+
+
+class PROPFORGE_OT_batch(bpy.types.Operator):
+    bl_idname = 'propforge.batch'
+    bl_label = 'Process Selected'
+    bl_description = ('Run the ticked steps (topology, UV, renders, export) on every selected mesh; '
+                      'one failure does not stop the rest')
+
+    @classmethod
+    def poll(cls, context):
+        return context.mode in {'OBJECT', 'EDIT_MESH'} and any(
+            o.type == 'MESH' for o in context.selected_objects)
+
+    def execute(self, context):
+        wm = context.window_manager
+        scene = context.scene
+        started = False
+        view_layer = context.view_layer
+        old_active = view_layer.objects.active
+        old_selected = [o.name for o in context.selected_objects]
+        try:
+            steps = [s for s in STEP_ORDER if getattr(scene, 'propforge_batch_' + s)]
+            if not steps:
+                raise RuntimeError('Tick at least one batch step.')
+            if any(s in steps for s in ('render', 'export')) and not bpy.data.filepath:
+                raise RuntimeError('Save your .blend file first (File > Save As).')
+            targets = [o.name for o in _selected_meshes(context)]
+            if context.object and context.object.mode == 'EDIT':
+                bpy.ops.object.mode_set(mode='OBJECT')
+            wm.progress_begin(0, 100)
+            started = True
+
+            def runner(name, step):
+                obj = bpy.data.objects[name]
+                for other in list(context.selected_objects):
+                    other.select_set(False)
+                obj.select_set(True)
+                view_layer.objects.active = obj
+                return _batch_step(context, obj, step)
+
+            results = run_batch(targets, steps, runner,
+                                progress=lambda fraction: wm.progress_update(fraction * 100))
+            report = format_batch_summary(results, steps)
+            text = bpy.data.texts.get('PropForge Batch') or bpy.data.texts.new('PropForge Batch')
+            text.clear()
+            text.write(report)
+            line = 'Full report: Text Editor > ' + text.name
+            if bpy.data.filepath:
+                try:
+                    (_folder('review', None) / 'batch_summary.txt').write_text(report, encoding='utf-8')
+                    line = 'Full report: //review/batch_summary.txt'
+                except OSError as exc:
+                    self.report({'WARNING'}, str(exc))
+            failed = [r for r in results if not r['ok']]
+            scene.propforge_last_batch = (
+                f'{len(results) - len(failed)}/{len(results)} objects passed.\n' + line)
+            scene.propforge_last_action = line
+            self.report({'WARNING'} if failed else {'INFO'},
+                        f'Batch: {len(results) - len(failed)}/{len(results)} passed. ' + line)
+            return {'FINISHED'}
+        except Exception as exc:
+            traceback.print_exc()
+            self.report({'ERROR'}, str(exc))
+            return {'CANCELLED'}
+        finally:
+            if started:
+                wm.progress_end()
+            for other in list(context.selected_objects):
+                other.select_set(False)
+            for name in old_selected:
+                if name in bpy.data.objects:
+                    bpy.data.objects[name].select_set(True)
+            if old_active and old_active.name in bpy.data.objects:
+                view_layer.objects.active = old_active
+
+
+CLASSES = (PROPFORGE_OT_render, PROPFORGE_OT_uv_check, PROPFORGE_OT_export,
+           PROPFORGE_OT_topology_check, PROPFORGE_OT_export_preset, PROPFORGE_OT_batch)

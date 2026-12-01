@@ -1,9 +1,9 @@
 schema_version = "1.0.0"
 
 id = "propforge"
-version = "0.1.0"
+version = "0.2.0"
 name = "PropForge"
-tagline = "Review renders, UV0 audit and FBX export for static game props"
+tagline = "Review, validate and export static game props"
 maintainer = "PropForge contributors"
 type = "add-on"
 
@@ -21,4 +21,4 @@ tags = ["3D View", "Import-Export", "Render", "UV"]
 
 # No network access and no external Python wheels are used.
 [permissions]
-files = "Write renders, UV reports and FBX files next to the .blend"
+files = "Write renders, reports and exports next to the .blend"
