@@ -1,15 +1,22 @@
 # Changelog
 
 ## 0.2.0
-Added
-- **Render settings:** device (CPU / GPU), square resolution (64-8192 px) and samples (1-4096). Defaults stay CPU / 1024 / 64. A GPU request uses the best available Cycles back-end (OptiX, CUDA, HIP, Metal, oneAPI), falls back to CPU with a note when none is found, and restores the user's compute-device preferences afterwards. The settings used are appended to `info.txt`.
-- **Topology check** (`propforge.topology_check`): non-manifold edges, degenerate faces, repeated-vertex faces, inconsistent winding, zero-length edges (errors); loose vertices/edges, duplicate vertices, open boundaries and n-gons (warnings; the last two are optional). Report in `//review/<object>/topology_report.txt`.
-- **Export presets** (`propforge.export_preset`): Unreal Engine (identical to 0.1.0), Unity (FBX, -Z forward / Y up, `FBX_SCALE_ALL`, `//export/Unity/`) and Godot (GLB, `//export/Godot/`).
-- **Batch processing** (`propforge.batch`): runs the ticked steps on every selected mesh; a failing object or step is recorded and does not stop the rest. Summary in `//review/batch_summary.txt`.
-- **Sidebar:** header panel with collapsible sections (Review Render, Topology, UV Check, Export, Batch).
-- `tools/build_extension.ps1` builds the installable ZIP into `dist/`.
 
-Unchanged: `propforge.render`, `propforge.uv_check`, `propforge.export` (ids, labels and behaviour), the original prototype, and the 0.1.0 output layout.
+### Added
+
+- Choose CPU or GPU, resolution (64–8192 px) and samples (1–4096) for review renders. Defaults are CPU, 1024 px and 64 samples. `info.txt` records the requested and actual device, including CPU fallback when Blender finds no usable GPU.
+- Check evaluated topology for non-manifold edges, degenerate and duplicate faces, winding, zero-length edges, loose geometry and nearby vertices. Open boundaries and n-gons can be reported as warnings.
+- Export static meshes using Unreal FBX, Unity FBX or Godot GLB presets. The legacy `propforge.export` operator still uses Unreal FBX and its established output path.
+- Run selected checks, renders and exports for multiple objects. The batch summary records failures and the operator restores selection and mode when it finishes.
+- Find all tools in collapsible sections of the PropForge sidebar. The release build script validates the installable ZIP and writes a SHA-256 checksum.
+
+### Fixed during release verification
+
+- Preserve geometry detail in review renders and topology checks for objects far from the world origin.
+- Reject invalid or overflowing export transforms and handle more Windows reserved names. Stop saved batches with colliding output names before writing files.
+- Flag zero-length loose edges without counting their endpoints as isolated vertices. Speed up duplicate detection for stacked vertices while retaining distance checks between distinct points.
+- Restore Edit Mode after a failed UV audit and safely handle operator polls outside view-layer contexts.
 
 ## 0.1.0
-Initial public release: review renders, UV0 audit, Unreal FBX export.
+
+Initial public release with review renders, UV0 audit and Unreal FBX export.

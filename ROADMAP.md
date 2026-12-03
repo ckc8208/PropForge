@@ -1,0 +1,19 @@
+# PropForge roadmap
+
+## v0.2.0 — awaiting publication approval
+
+- Preserved and audited the inherited implementation.
+- Fixed geometry precision, batch state restoration, output collisions and validation defects.
+- Passed the complete Blender 5.3 suite, installed ZIP verification, OptiX render, three Blender export roundtrips and an installed sidebar smoke check.
+- Prepared the candidate ZIP, checksum and GitHub release notes locally. See [project status](PROJECT_STATUS.md).
+
+## After publication
+
+- Collect reproducible bug reports and workflow feedback from game developers and environment artists. Prioritize fixes that improve repeated production use.
+- Check representative exported assets in native Unreal, Unity and Godot projects. Document engine import settings from those checks.
+- Broaden platform and Blender-version coverage as test environments become available.
+- Measure time and memory on real large props and scenes. Use those results to guide batch progress, cancellation and performance work.
+
+## Product boundaries
+
+PropForge focuses on static game props and environment assets. It runs offline with no paid services, telemetry, external dependencies, rigs or animation workflows.
