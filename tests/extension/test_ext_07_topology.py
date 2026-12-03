@@ -64,9 +64,11 @@ class AnalysisTests(unittest.TestCase):
         self.assertFalse(self.t.evaluate(r)[0])
 
     def test_loose_vertex_and_loose_edge(self):
-        verts = TET_V + [(5, 5, 5), (6, 6, 6)]
+        verts = TET_V + [(5, 5, 5), (6, 6, 6), (7, 7, 7)]
         r = self.run_analysis(verts, TET_F, edges=[(0, 1), (4, 5)])
-        self.assertEqual(r["loose_vertices"], {4, 5})
+        # Loose vertices have no incident edges; edge endpoints are counted
+        # by the distinct loose-edge finding, not counted twice.
+        self.assertEqual(r["loose_vertices"], {6})
         self.assertEqual(r["loose_edges"], {(4, 5)})
         passed, findings = self.t.evaluate(r)
         self.assertTrue(passed)

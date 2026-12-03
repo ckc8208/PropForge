@@ -28,6 +28,7 @@ def analyze_topology(coords, faces, edges=None, area_eps=1.0e-12, merge_distance
     used_vertices = set()
     ngons, tris, quads = set(), 0, 0
     degenerate_faces, repeated_vertex_faces = set(), set()
+    duplicate_faces, face_keys = set(), {}
     for fi, face in enumerate(faces):
         n = len(face)
         used_vertices.update(face)
@@ -39,6 +40,15 @@ def analyze_topology(coords, faces, edges=None, area_eps=1.0e-12, merge_distance
             ngons.add(fi)
         if len(set(face)) != n:
             repeated_vertex_faces.add(fi)
+        elif n >= 3:
+            # The same polygon may start at any corner and use either winding.
+            start = face.index(min(face))
+            forward = tuple(face[start:]) + tuple(face[:start])
+            key = min(forward, (forward[0],) + forward[:0:-1])
+            if key in face_keys:
+                duplicate_faces.update((face_keys[key], fi))
+            else:
+                face_keys[key] = fi
         if n < 3 or not (_face_area(coords, face) > area_eps):
             degenerate_faces.add(fi)
         for i, a in enumerate(face):
@@ -56,17 +66,18 @@ def analyze_topology(coords, faces, edges=None, area_eps=1.0e-12, merge_distance
     inconsistent_faces = {fi for e in inconsistent_edges for fi, _, _ in edge_faces[e]}
     non_manifold_faces = {fi for e in non_manifold_edges for fi, _, _ in edge_faces[e]}
 
-    loose_vertices = set(range(len(coords))) - used_vertices
     loose_edges = set()
     for a, b in (edges or ()):
+        used_vertices.update((a, b))
         key = (a, b) if a < b else (b, a)
         if key not in edge_faces:
             loose_edges.add(key)
+    loose_vertices = set(range(len(coords))) - used_vertices
 
-    zero_length_edges = {e for e in edge_faces
+    zero_length_edges = {e for e in set(edge_faces) | loose_edges
                          if math.dist(coords[e[0]], coords[e[1]]) <= 1.0e-12}
 
-    duplicate_vertices = _duplicate_vertices(coords, used_vertices, merge_distance)
+    duplicate_vertices = _duplicate_vertices(coords, range(len(coords)), merge_distance)
 
     return {
         'vertex_count': len(coords), 'face_count': len(faces),
@@ -74,6 +85,7 @@ def analyze_topology(coords, faces, edges=None, area_eps=1.0e-12, merge_distance
         'triangles': tris, 'quads': quads, 'ngon_faces': ngons,
         'degenerate_faces': degenerate_faces,
         'repeated_vertex_faces': repeated_vertex_faces,
+        'duplicate_faces': duplicate_faces,
         'non_manifold_edges': non_manifold_edges, 'non_manifold_faces': non_manifold_faces,
         'boundary_edges': boundary_edges,
         'inconsistent_winding_faces': inconsistent_faces,
@@ -84,13 +96,24 @@ def analyze_topology(coords, faces, edges=None, area_eps=1.0e-12, merge_distance
 
 
 def _duplicate_vertices(coords, indices, distance):
-    """Vertices within `distance` of an earlier vertex (grid hashing, 27 cells)."""
+    """Vertices within `distance` of an earlier vertex (grid hashing, 27 cells).
+
+    Exact repeats need not occupy the grid again: they cannot affect any later
+    distance test. Keep distinct nearby points, including already flagged ones,
+    because they can put a later point within range when the first point cannot.
+    """
     if distance <= 0.0:
         return set()
     cells = defaultdict(list)
     duplicates = set()
+    exact = set()
     for i in sorted(indices):
         p = coords[i]
+        point = tuple(p)
+        if point in exact:
+            duplicates.add(i)
+            continue
+        exact.add(point)
         cell = tuple(math.floor(c / distance) for c in p)
         found = False
         for dx in (-1, 0, 1):
@@ -117,6 +140,7 @@ CHECKS = (
     ('non_manifold_edges', 'Non-manifold edges (3+ faces)', 'ERROR'),
     ('degenerate_faces', 'Degenerate (zero-area) faces', 'ERROR'),
     ('repeated_vertex_faces', 'Faces repeating a vertex', 'ERROR'),
+    ('duplicate_faces', 'Duplicate faces', 'ERROR'),
     ('inconsistent_winding_faces', 'Faces with inconsistent winding', 'ERROR'),
     ('zero_length_edges', 'Zero-length edges', 'ERROR'),
     ('loose_vertices', 'Loose vertices', 'WARNING'),
@@ -153,7 +177,7 @@ def format_topology_report(name, result, passed, findings, merge_distance):
         f"Faces: {result['face_count']:,}",
         f"Triangles: {result['triangles']:,} | Quads: {result['quads']:,} | "
         f"N-gons: {len(result['ngon_faces']):,}",
-        f'Merge distance: {merge_distance:g} (mesh units, after modifiers and scale)',
+        f'Merge distance: {merge_distance:g} metres (after modifiers and world scale)',
         '',
         'RESULT: ' + ('PASS' if passed else 'FAIL'),
     ]

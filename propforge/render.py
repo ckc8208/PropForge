@@ -464,6 +464,10 @@ def _review_renders(context, src, settings=None, device_report=None):
             if device_report is not None:
                 device_report.update(device_info)
             model, matrix = _snapshot(context, src, stage)
+            # Translation is irrelevant to a centered review. Remove it before
+            # multiplying float32 coordinates: distant props would otherwise
+            # lose their local detail (or appear to have zero size).
+            matrix.translation = Vector((0.0, 0.0, 0.0))
             points = [matrix @ v.co for v in model.data.vertices]
             minimum = Vector(tuple(min(p[i] for p in points) for i in range(3)))
             maximum = Vector(tuple(max(p[i] for p in points) for i in range(3)))

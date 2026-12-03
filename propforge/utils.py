@@ -15,8 +15,10 @@ def _safe_name(name):
     """Keep normal names; replace Windows-invalid names without collisions."""
     clean = re.sub(r'[<>:"/\\|?*\x00-\x1f]', '_', name).strip(' .')
     reserved = {"CON", "PRN", "AUX", "NUL"}
-    reserved.update(f"{prefix}{i}" for prefix in ("COM", "LPT") for i in range(1, 10))
-    if not clean or clean.split('.')[0].upper() in reserved:
+    # Win32 also treats superscript 1/2/3 as device-number suffixes.
+    # https://learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file
+    reserved.update(f"{prefix}{i}" for prefix in ("COM", "LPT") for i in "123456789¹²³")
+    if not clean or clean.split('.')[0].rstrip(' ').upper() in reserved:
         clean = "Prop_" + clean
     if len(clean) > 100:
         clean = clean[:100]

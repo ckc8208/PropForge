@@ -1,6 +1,5 @@
-"""v0.2.0: sidebar structure. Panels cannot be drawn headlessly, so this checks
-registration, hierarchy and that everything the UI references actually exists."""
-import re
+"""Sidebar registration and actual draw paths against Blender RNA references."""
+from types import SimpleNamespace
 import unittest
 
 import bpy
@@ -14,6 +13,7 @@ SECTIONS = ("PROPFORGE_PT_render", "PROPFORGE_PT_topology", "PROPFORGE_PT_uv",
 class SidebarTests(unittest.TestCase):
     def setUp(self):
         self.pkg = C.load_package()
+        C.fresh_scene()
         self.pkg.register()
 
     def tearDown(self):
@@ -39,16 +39,62 @@ class SidebarTests(unittest.TestCase):
     def test_batch_section_starts_collapsed(self):
         self.assertIn("DEFAULT_CLOSED", bpy.types.PROPFORGE_PT_batch.bl_options)
 
+    def test_operator_polls_tolerate_context_without_a_view_layer(self):
+        for cls in C.submodule('operators').CLASSES:
+            for context in (SimpleNamespace(), SimpleNamespace(mode='OBJECT')):
+                self.assertFalse(cls.poll(context), cls.bl_idname)
+
     def test_ui_references_only_existing_properties_and_operators(self):
-        source = (C.PACKAGE_DIR / "ui.py").read_text(encoding="utf-8")
-        props = set(re.findall(r"'(propforge_[a-z_]+)'", source))
-        props |= {"propforge_batch_" + k for k in ("topology", "uv", "render", "export")}  # built in a loop
+        # Execute draw() so dynamically assembled property names are checked
+        # too. A regex cannot distinguish a prefix from a complete property.
+        props, operators, labels = set(), set(), []
+        icons = bpy.types.UILayout.bl_rna.functions['label'].parameters['icon'].enum_items
+        case = self
+
+        class Layout:
+            scale_y = 1.0
+
+            def column(self, **kwargs):
+                return self
+
+            def row(self, **kwargs):
+                return self
+
+            def box(self):
+                return self
+
+            def prop(self, data, name, **kwargs):
+                case.assertIn(name, data.bl_rna.properties)
+                getattr(data, name)
+                props.add(name)
+
+            def operator(self, name, **kwargs):
+                namespace, key = name.split('.')
+                getattr(getattr(bpy.ops, namespace), key).get_rna_type()
+                case.assertIn(kwargs.get('icon', 'NONE'), icons)
+                operators.add(name)
+
+            def label(self, text, icon='NONE'):
+                case.assertIn(icon, icons)
+                labels.append(text)
+
+        scene = bpy.context.scene
+        scene.propforge_last_action = 'Full report: Text Editor > PropForge Batch'
+        scene.propforge_last_topology = 'Cube\nTopology: PASS\nNo issues found.'
+        scene.propforge_last_uv = 'Overlapping faces: 0'
+        scene.propforge_last_uv_object = 'Cube'
+        scene.propforge_last_batch = '1/1 objects passed.'
+        for width in (180, 360):
+            context = SimpleNamespace(scene=scene, active_object=None,
+                                      selected_objects=[], region=SimpleNamespace(width=width))
+            for cls in C.submodule('ui').CLASSES:
+                cls.draw(SimpleNamespace(layout=Layout()), context)
         self.assertGreater(len(props), 8)
-        for prop in props:
-            self.assertTrue(hasattr(bpy.types.Scene, prop), prop)
-        for op in set(re.findall(r"operator\('propforge\.([a-z_]+)'", source)):
-            self.assertTrue(hasattr(bpy.ops.propforge, op), op)
-        self.assertGreaterEqual(len(re.findall(r"operator\('propforge\.", source)), 5)
+        self.assertTrue({'propforge_batch_' + k for k in ('topology', 'uv', 'render', 'export')} <= props)
+        self.assertEqual(operators, {'propforge.render', 'propforge.uv_check',
+                                    'propforge.topology_check', 'propforge.export_preset',
+                                    'propforge.batch'})
+        self.assertIn('Topology: PASS', labels)
 
     def test_unregister_removes_every_panel(self):
         self.pkg.unregister()

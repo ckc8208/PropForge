@@ -27,8 +27,8 @@ def _write_report(src, filename, text):
 class _MeshButton:
     @classmethod
     def poll(cls, context):
-        obj = context.active_object
-        return bool(obj and obj.type == 'MESH' and context.mode in {'OBJECT', 'EDIT_MESH'})
+        obj = getattr(context, 'active_object', None)
+        return bool(obj and obj.type == 'MESH' and getattr(context, 'mode', None) in {'OBJECT', 'EDIT_MESH'})
 
 
 class PROPFORGE_OT_render(_MeshButton, bpy.types.Operator):
@@ -70,6 +70,8 @@ class PROPFORGE_OT_uv_check(_MeshButton, bpy.types.Operator):
     def execute(self, context):
         wm = context.window_manager
         started = False
+        old_mode = context.object.mode if context.object else 'OBJECT'
+        completed = False
         try:
             src = _active_mesh(context)
             if src.library or src.data.library:
@@ -104,6 +106,7 @@ class PROPFORGE_OT_uv_check(_MeshButton, bpy.types.Operator):
             self.report({'INFO'}, f"UV Check: {len(result['selected'])} faces selected. " + path_line)
             _message(context, 'UV Check', summary + [path_line],
                      'ERROR' if result['selected'] else 'INFO')
+            completed = True
             return {'FINISHED'}
         except Exception as exc:
             traceback.print_exc()
@@ -112,6 +115,8 @@ class PROPFORGE_OT_uv_check(_MeshButton, bpy.types.Operator):
         finally:
             if started:
                 wm.progress_end()
+            if not completed and old_mode == 'EDIT' and context.object and context.object.mode != 'EDIT':
+                bpy.ops.object.mode_set(mode='EDIT')
 
 
 class PROPFORGE_OT_export(_MeshButton, bpy.types.Operator):
@@ -200,6 +205,18 @@ def _selected_meshes(context):
     return sorted((o for o in context.selected_objects if o.type == 'MESH'), key=lambda o: o.name)
 
 
+def _check_output_names(names):
+    """Reject ambiguous portable paths before a batch writes any object output."""
+    seen = {}
+    for name in names:
+        key = _safe_name(name).casefold()
+        if key in seen:
+            raise RuntimeError(
+                f'Output name collision: "{seen[key]}" and "{name}". '
+                'Rename one object before processing the batch.')
+        seen[key] = name
+
+
 def _batch_step(context, obj, step):
     """Run one PropForge step on `obj` (already the active object). Return (ok, detail)."""
     scene = context.scene
@@ -237,8 +254,8 @@ class PROPFORGE_OT_batch(bpy.types.Operator):
 
     @classmethod
     def poll(cls, context):
-        return context.mode in {'OBJECT', 'EDIT_MESH'} and any(
-            o.type == 'MESH' for o in context.selected_objects)
+        return getattr(context, 'mode', None) in {'OBJECT', 'EDIT_MESH'} and any(
+            o.type == 'MESH' for o in getattr(context, 'selected_objects', ()))
 
     def execute(self, context):
         wm = context.window_manager
@@ -247,6 +264,8 @@ class PROPFORGE_OT_batch(bpy.types.Operator):
         view_layer = context.view_layer
         old_active = view_layer.objects.active
         old_selected = [o.name for o in context.selected_objects]
+        old_mode = context.object.mode if context.object else 'OBJECT'
+        selection_changed = False
         try:
             steps = [s for s in STEP_ORDER if getattr(scene, 'propforge_batch_' + s)]
             if not steps:
@@ -254,8 +273,11 @@ class PROPFORGE_OT_batch(bpy.types.Operator):
             if any(s in steps for s in ('render', 'export')) and not bpy.data.filepath:
                 raise RuntimeError('Save your .blend file first (File > Save As).')
             targets = [o.name for o in _selected_meshes(context)]
+            if bpy.data.filepath:
+                _check_output_names(targets)
             if context.object and context.object.mode == 'EDIT':
                 bpy.ops.object.mode_set(mode='OBJECT')
+            selection_changed = True
             wm.progress_begin(0, 100)
             started = True
 
@@ -294,13 +316,15 @@ class PROPFORGE_OT_batch(bpy.types.Operator):
         finally:
             if started:
                 wm.progress_end()
-            for other in list(context.selected_objects):
-                other.select_set(False)
-            for name in old_selected:
-                if name in bpy.data.objects:
-                    bpy.data.objects[name].select_set(True)
-            if old_active and old_active.name in bpy.data.objects:
+            if selection_changed:
+                for other in list(context.selected_objects):
+                    other.select_set(False)
+                for name in old_selected:
+                    if name in bpy.data.objects:
+                        bpy.data.objects[name].select_set(True)
                 view_layer.objects.active = old_active
+                if old_mode == 'EDIT' and old_active and old_active.mode != 'EDIT':
+                    bpy.ops.object.mode_set(mode='EDIT')
 
 
 CLASSES = (PROPFORGE_OT_render, PROPFORGE_OT_uv_check, PROPFORGE_OT_export,

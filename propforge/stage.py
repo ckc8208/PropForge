@@ -67,6 +67,8 @@ def _snapshot(context, src, stage):
             raise RuntimeError("Realize this object's instances first (Geometry Nodes: Realize Instances).")
     evaluated = src.evaluated_get(depsgraph)
     matrix = evaluated.matrix_world.copy()
+    if any(not math.isfinite(value) for row in matrix for value in row):
+        raise RuntimeError("The object has an invalid transform. Fix its location, rotation or scale.")
     mesh = bpy.data.meshes.new_from_object(
         evaluated, preserve_all_data_layers=True, depsgraph=depsgraph)
     stage.own(bpy.data.meshes, mesh)

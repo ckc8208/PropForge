@@ -15,7 +15,9 @@ def _check_topology(context, src, allow_ngons=True, allow_open=True, merge_dista
     with _object_mode(context), _temporary_stage(context) as stage:
         model, matrix = _snapshot(context, src, stage)
         mesh = model.data
-        scale = matrix.copy()
+        # Translation cannot affect topology; including it in Blender's float32
+        # vector math destroys small edge lengths far from the world origin.
+        scale = matrix.to_3x3()
         coords = [tuple(mpu * c for c in (scale @ v.co)) for v in mesh.vertices]
         faces = [tuple(p.vertices) for p in mesh.polygons]
         edges = [tuple(e.vertices) for e in mesh.edges]
