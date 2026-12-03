@@ -16,7 +16,7 @@ param(
     [switch]$AllowOtherVersion,
     [switch]$VerboseTests,
     [ValidateSet('baseline', 'extension', 'all')]
-    [string]$Suite = 'baseline'
+    [string]$Suite = 'all'
 )
 $ErrorActionPreference = 'Stop'
 
@@ -33,6 +33,7 @@ $repo   = Split-Path -Parent $PSScriptRoot
 $runners = @()
 if ($Suite -in 'baseline', 'all')  { $runners += Join-Path $PSScriptRoot 'blender_baseline\run_baseline.py' }
 if ($Suite -in 'extension', 'all') { $runners += Join-Path $PSScriptRoot 'extension\run_extension.py' }
+$oldAllowVersion = $env:PROPFORGE_ALLOW_OTHER_VERSION
 if ($AllowOtherVersion) { $env:PROPFORGE_ALLOW_OTHER_VERSION = '1' }
 
 $extra = @()
@@ -43,10 +44,11 @@ Push-Location $repo
 try {
     $worst = 0
     foreach ($runner in $runners) {
-        & $Blender --background --factory-startup --python $runner -- @extra
+        & $Blender --background --factory-startup --offline-mode --python-exit-code 1 --python $runner -- @extra
         if ($LASTEXITCODE -ne 0) { $worst = $LASTEXITCODE }
     }
     exit $worst
 } finally {
+    $env:PROPFORGE_ALLOW_OTHER_VERSION = $oldAllowVersion
     Pop-Location
 }
