@@ -1,6 +1,30 @@
 # PropForge v0.2.0 verification
 
-Release gate completed on 2026-12-03 (Europe/Zurich). The candidate was tested on Windows with Blender 5.3.0 (build `02f0899d78e3`), a Ryzen 9 7950X3D and an NVIDIA GeForce RTX 4080 SUPER. The release artifacts are in `dist/`.
+Latest release gate completed on 2026-12-06 at 21:25 Europe/Zurich. The candidate was tested on Windows with Blender 5.3.0 (build `02f0899d78e3`), a Ryzen 9 7950X3D and an NVIDIA GeForce RTX 4080 SUPER. The release artifacts are in `dist/`.
+
+## 2026-12-06 autonomous takeover and repeatable gate
+
+The checkout was already clean at `e90b064` on `codex/v0.2.0-rc`; no uncommitted user work needed moving or discarding. The earlier inherited implementation remains at `c09b3b3` and in the recovery ZIP. The prototype hash still matches its baseline. GitHub was checked directly: `main` remains `f7d3536`, with v0.1.0 the only published release (a prerelease). No remote writes were made.
+
+Added `tools/release_candidate.ps1` and `tools/release_gate.py` to automate the complete offline release workflow. The independent code review found two verification gaps: inherited environment flags could skip checks, and a failed ZIP verification could leave prior successful evidence. Both are fixed in the new gate. It requires complete suites with no skips, creates unique evidence, verifies the package checksum and source identity, isolates profiles, preserves previous artifacts and refuses concurrent runs. Timeout handling terminates the owned process tree before unlocking; an unconfirmed cleanup retains the lock. `--require-gpu` now accepts any supported Cycles GPU backend rather than OptiX alone.
+
+Executed `./tools/release_candidate.ps1 -RequireGpu` on clean commit `bb099844d3ecfc71331962e41b0a70088e982160`. The launcher returned exit code 0. All 14 automation regressions passed, followed by:
+
+```text
+[PropForge tests] ran=32 failures=0 errors=0 skipped=0 -> OK
+[PropForge ext tests] ran=146 failures=0 errors=0 skipped=0 -> OK
+[Release gate] PASS: E:\PropForge\dist\propforge-0.2.0.zip
+```
+
+The run completed in approximately 57 seconds. The fresh installed ZIP passed validation, offline installation/restart, operator registration, topology, six review renders, three exports, source preservation and disable/re-enable checks. The recorded render device was `Requested device: GPU | Used: GPU (OPTIX)`; the six 256 px images took 4.505 seconds with 16 shaded samples. The shaded, silhouette and clay images were visually inspected. This run did not repeat the prior GUI/sidebar interaction check.
+
+Evidence: `tests/_output/release-gate/run-w15nlhk1/result.json`, with per-stage logs and `source-files.json` beside it. Installed smoke artifacts are in `tests/_output/release/verify-5ezbkc9d/`. The new ZIP is byte-identical to the previous candidate: 45,555 bytes, SHA-256 `a96527c935a74c6aa4a6ad001b10a2c14dab365b14ba358af1bc4437b81e6df3`. Subsequent handoff edits affect documentation only.
+
+Claude Code 2.1.332 was found authenticated to a Max subscription, but the promotional balance, expiry and limits could not be verified. The available Windows browser was blocked from automated inspection because URL-policy enforcement was unsupported. No Anthropic API key, auth token or base URL was present in process/user/machine environment variables. No Anthropic model request was made by this takeover run; no claim is made about account-wide spending by other sessions. Credit-funded delegation remains blocked as described in `AUTOMATION.md`; local engineering and verification are complete.
+
+## Earlier verification on 2026-12-03
+
+The following records describe the prior release preparation, including GUI and performance checks not repeated on December 6.
 
 ## Full suite
 

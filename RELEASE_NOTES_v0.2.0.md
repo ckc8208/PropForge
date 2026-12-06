@@ -14,7 +14,7 @@ Download `propforge-0.2.0.zip`. In Blender 5.3 or later, open **Edit > Preferenc
 
 ## Verification
 
-178 automated tests passed on Windows with Blender 5.3.0. The installable ZIP was tested in a fresh offline Blender profile. Review renders ran on an RTX 4080 SUPER using OptiX, and all three export presets were verified through Blender re-imports. Native engine imports, other operating systems and later Blender versions remain unverified.
+178 product tests and 14 release-automation regressions passed on Windows with Blender 5.3.0 on December 6, 2026, with no skips. The installable ZIP was tested in a fresh offline Blender profile. Review renders ran on an RTX 4080 SUPER using OptiX, and all three export presets were verified through Blender re-imports. Native engine imports, other operating systems and later Blender versions remain unverified.
 
 SHA-256 for `propforge-0.2.0.zip`
 

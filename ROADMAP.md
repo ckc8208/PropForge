@@ -6,6 +6,7 @@
 - Fixed geometry precision, batch state restoration, output collisions and validation defects.
 - Passed the complete Blender 5.3 suite, installed ZIP verification, OptiX render, three Blender export roundtrips and an installed sidebar smoke check.
 - Prepared the candidate ZIP, checksum and GitHub release notes locally. See [project status](PROJECT_STATUS.md).
+- Reverified on December 6 with the repeatable local release gate: 178 product tests plus 14 gate regressions, no skips. Promotional API delegation awaits verifiable account and spending evidence; the local workflow is ready.
 
 ## After publication
 
