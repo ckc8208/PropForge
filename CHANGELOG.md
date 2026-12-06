@@ -9,6 +9,7 @@
 - Export static meshes using Unreal FBX, Unity FBX or Godot GLB presets. The legacy `propforge.export` operator still uses Unreal FBX and its established output path.
 - Run selected checks, renders and exports for multiple objects. The batch summary records failures and the operator restores selection and mode when it finishes.
 - Find all tools in collapsible sections of the PropForge sidebar. The release build script validates the installable ZIP and writes a SHA-256 checksum.
+- Run the entire local release gate with one launcher, with isolated profiles, no skipped tests, fresh per-run evidence, source-change detection and preservation of prior release artifacts.
 
 ### Fixed during release verification
 

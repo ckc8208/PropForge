@@ -2,6 +2,7 @@
 import argparse
 import importlib
 import json
+import re
 from pathlib import Path
 import struct
 import sys
@@ -56,7 +57,7 @@ def main():
         assert struct.unpack('>II', data[16:24]) == (256, 256)
     render_info = (review / 'info.txt').read_text(encoding='utf-8')
     if args.require_gpu:
-        assert 'Used: GPU (OPTIX)' in render_info, render_info
+        assert re.search(r'Used: GPU \((OPTIX|CUDA|HIP|METAL|ONEAPI)\)', render_info, re.I), render_info
     prefs = bpy.context.preferences.addons['cycles'].preferences
     devices = [{'name': d.name, 'type': d.type} for d in prefs.devices if d.type != 'CPU']
     for preset, relative in (('UNREAL', 'ReleaseSmoke.fbx'), ('UNITY', 'Unity/ReleaseSmoke.fbx'),

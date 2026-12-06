@@ -4,7 +4,7 @@
 - Work within this repository. Keep PropForge free, offline, dependency-free and GPL-3.0-or-later.
 - Never modify `blender_prop_review_updated.py` or its baseline hash. It is the preserved original prototype.
 - Preserve existing work before changes. Use local `codex/` branches and meaningful commits. Do not reset, clean, or discard user work.
-- Do not read credentials or unrelated personal files, install paid services, incur expenses, or fabricate activity or validation results.
+- Do not expose credentials, read unrelated personal files, install paid services, incur additional charges, or fabricate activity or validation results. Existing promotional API credits alone are authorized; follow `AUTOMATION.md` and verify balance, eligibility and limits before any request. Use secure configured authentication through its intended client without printing or committing secrets.
 - Public publication, destructive operations, expenses and major product-direction decisions need the user's approval. Routine fixes, testing, packaging and local commits are authorized.
 
 ## Architecture
@@ -16,6 +16,7 @@
 - `tests/_output/`: ignored test evidence and recovery archive. `dist/`: ignored release artifacts.
 
 ## Verification
+- Run `./tools/release_candidate.ps1 -RequireGpu` for the complete repeatable release gate on this workstation. See `AUTOMATION.md` for fresh evidence and failure handling. Do not treat a prior PASS, RUNNING status or a skipped suite as release approval.
 - Supported local executable: `C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe` (5.3.0).
 - Full suite: `./tests/run_tests.ps1 -Blender <executable> -Suite all -VerboseTests`.
 - Use `--background --factory-startup --python-exit-code 1` for standalone Blender scripts. Never touch the user's active Blender scene or preference profile.

@@ -4,6 +4,7 @@ Run inside Blender with --python-exit-code 1 --python tools/verify_release.py --
 --zip dist/propforge-0.2.0.zip [--require-gpu]. All evidence stays in tests/_output.
 """
 import argparse
+from datetime import datetime, timezone
 import hashlib
 import json
 import os
@@ -17,12 +18,7 @@ import zipfile
 import bpy
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument('--zip', required=True, type=Path)
-    parser.add_argument('--require-gpu', action='store_true')
-    args = parser.parse_args(sys.argv[sys.argv.index('--') + 1:])
-    root = Path(__file__).resolve().parents[1]
+def verify(args, root):
     package = args.zip.resolve(strict=True)
     source = root / 'propforge'
     expected = {p.name: p.read_bytes() for p in source.iterdir() if p.is_file()}
@@ -68,9 +64,32 @@ def main():
     evidence = json.loads((run / 'smoke.json').read_text(encoding='utf-8'))
     evidence.update(zip=str(package), sha256=hashlib.sha256(package.read_bytes()).hexdigest(),
                     version=manifest['version'], archive_members=len(names), evidence_dir=str(run))
-    (output / 'latest.json').write_text(json.dumps(evidence, indent=2) + '\n', encoding='utf-8')
     print(json.dumps(evidence, indent=2))
     print('[Release verification] ZIP, isolated install, restart, render/export, disable/re-enable -> OK')
+    return evidence
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--zip', required=True, type=Path)
+    parser.add_argument('--require-gpu', action='store_true')
+    parser.add_argument('--report', type=Path, help='Evidence path for this invocation')
+    args = parser.parse_args(sys.argv[sys.argv.index('--') + 1:])
+    root = Path(__file__).resolve().parents[1]
+    report = args.report or root / 'tests' / '_output' / 'release' / 'latest.json'
+    report.parent.mkdir(parents=True, exist_ok=True)
+    evidence = dict(result='RUNNING', started_utc=datetime.now(timezone.utc).isoformat())
+    report.write_text(json.dumps(evidence, indent=2) + '\n', encoding='utf-8')
+    try:
+        evidence.update(verify(args, root))
+    except BaseException as error:
+        evidence.update(result='FAIL', error=str(error))
+        raise
+    finally:
+        evidence['finished_utc'] = datetime.now(timezone.utc).isoformat()
+        temporary = report.with_suffix(report.suffix + '.tmp')
+        temporary.write_text(json.dumps(evidence, indent=2) + '\n', encoding='utf-8')
+        os.replace(temporary, report)
 
 
 if __name__ == '__main__':

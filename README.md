@@ -37,6 +37,8 @@ The scripting operators are `bpy.ops.propforge.render`, `uv_check`, `topology_ch
 
 ## Develop and verify
 
+For the complete local workflow, run `./tools/release_candidate.ps1 -RequireGpu`. It finds the existing Steam Blender installation, runs every test with no skips, builds and installs the ZIP in a disposable profile, and saves logs and checksums. See [automation](AUTOMATION.md) for evidence locations and the development loop. Individual stages are also available:
+
 ```powershell
 $blender = "C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe"
 .\tests\run_tests.ps1 -Blender $blender -Suite all -VerboseTests
