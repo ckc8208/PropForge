@@ -2,9 +2,9 @@
 
 Updated 2026-12-06 (Europe/Zurich).
 
-## v0.2.0 release candidate
+## v0.2.0 published prerelease
 
-Ready for publication approval. The local branch is `codex/v0.2.0-rc`. GitHub `main` is at `f7d3536` and v0.1.0 is the only published release. The candidate is prepared locally.
+Published with the user's approval on 2026-12-06 at 21:30 Europe/Zurich. [PropForge v0.2.0](https://github.com/ckc8208/PropForge/releases/tag/v0.2.0) is a public prerelease. The annotated `v0.2.0` tag resolves to the approved commit `6adf8356cda6e54a984acf0ec15620fd288bfa9f`. GitHub `main` contains the release source and subsequent publication-status documentation. The local working branch remains `codex/v0.2.0-rc`.
 
 - Preserved the inherited implementation at `c09b3b3` and in `tests/_output/recovery/`. The prototype hash matches its baseline.
 - The final full Blender 5.3.0 run passed 32 prototype tests and 146 extension tests with zero failures, errors or skips.
@@ -18,8 +18,14 @@ Ready for publication approval. The local branch is `codex/v0.2.0-rc`. GitHub `m
 
 Anthropic model requests remain blocked: the authenticated Claude Max session does not verify promotional API eligibility, and the remaining balance and limits could not be inspected through the available browser. No model request was made in this takeover run, no credits were purchased, and no billing settings changed. Local development and release preparation do not depend on this blocker.
 
-## Publication handoff
+## Publication verification
 
-After approval, verify GitHub `main` still matches the release base and that the `v0.2.0` tag is available. Publish the reviewed source commit, tag it `v0.2.0`, and attach the verified ZIP and checksum to the GitHub release. Use [the prepared release body](RELEASE_NOTES_v0.2.0.md). The proposed release is a pre-release, matching the project's existing release convention and reflecting the tested platform scope. Verify the published tag, commit, assets and digest after publication.
+GitHub `main` matched the expected `f7d3536` base before the source and annotated tag were pushed atomically. Both assets were uploaded and their GitHub digests checked while the release was a draft, then release `471513641` was made public with `prerelease=true`. An independent release read confirmed the public state. Both public asset downloads were then hashed and matched the approved local files.
+
+- `propforge-0.2.0.zip`: 45,555 bytes; SHA-256 `a96527c935a74c6aa4a6ad001b10a2c14dab365b14ba358af1bc4437b81e6df3`.
+- `propforge-0.2.0.zip.sha256`: 87 bytes; includes the ZIP checksum above.
+- The tag resolves to `6adf835`; v0.1.0 remains available. Publication evidence is retained locally in `tests/_output/publication/`.
+
+Future public releases still require approval. Use [the published release body](RELEASE_NOTES_v0.2.0.md) and the verified local release workflow for reference.
 
 See [the development report](DEVELOPMENT_REPORT.md) for evidence, [the changelog](CHANGELOG.md) for changes and [the roadmap](ROADMAP.md) for the next work.

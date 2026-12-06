@@ -22,6 +22,12 @@ Evidence: `tests/_output/release-gate/run-w15nlhk1/result.json`, with per-stage 
 
 Claude Code 2.1.332 was found authenticated to a Max subscription, but the promotional balance, expiry and limits could not be verified. The available Windows browser was blocked from automated inspection because URL-policy enforcement was unsupported. No Anthropic API key, auth token or base URL was present in process/user/machine environment variables. No Anthropic model request was made by this takeover run; no claim is made about account-wide spending by other sessions. Credit-funded delegation remains blocked as described in `AUTOMATION.md`; local engineering and verification are complete.
 
+## Publication on 2026-12-06
+
+After explicit user approval, the verified source commit `6adf8356cda6e54a984acf0ec15620fd288bfa9f` and annotated tag `v0.2.0` were pushed atomically to GitHub. The remote base was checked before pushing. The release was first created as a draft; its ZIP and checksum were uploaded and checked against GitHub's SHA-256 digests before publication.
+
+[Release 471513641](https://github.com/ckc8208/PropForge/releases/tag/v0.2.0) was published at 21:30 Europe/Zurich as a prerelease. An independent GitHub read confirmed `draft=false`, `prerelease=true` and the intended tag and source commit. Unauthenticated downloads of both public assets matched their local SHA-256 hashes. The release ZIP is unchanged from the verified candidate. Local publication evidence is in `tests/_output/publication/`; the tag remains at the approved source commit while the branch receives this documentation update. No Anthropic model calls or billing changes were involved.
+
 ## Earlier verification on 2026-12-03
 
 The following records describe the prior release preparation, including GUI and performance checks not repeated on December 6.

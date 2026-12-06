@@ -29,4 +29,4 @@
 - Up to two subagents are authorized: Builder for fixes and Reviewer for independent QA. Assign non-overlapping file ownership and coordinate Blender jobs to avoid competing benchmarks.
 - Root engineer owns integration, release docs, package validation and commits; agents report findings and evidence.
 - Keep `ROADMAP.md`, `PROJECT_STATUS.md`, `CHANGELOG.md` and `DEVELOPMENT_REPORT.md` current.
-- Prepare release notes and checksums locally. Publication and pushing to the public repository remain pending approval.
+- Prepare release notes and checksums locally. Public pushes and publication require user approval for the relevant release. v0.2.0 was approved and published on 2026-12-06; that approval does not authorize future releases.
