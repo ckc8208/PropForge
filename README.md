@@ -27,7 +27,7 @@ Save your `.blend` file before rendering or exporting. Paths beginning with `//`
 | Godot | GLB (glTF 2.0) | +Y up | `//export/Godot/<name>.glb` |
 
 - **Batch** runs the selected steps for every selected mesh. A failed step is recorded and processing continues. Batch restores the active object, selection and mode and reports UV findings without changing face selection. Any UV finding, including an advisory such as an intentional overlap, marks that batch step as failed so it is visible for review. Read `//review/batch_summary.txt` or the **PropForge Batch** text block. If two objects in a saved batch map to the same output name, rename one before starting the batch.
-- Collision checks cover objects in the current batch. Separate runs can overwrite prior files when different object names map to the same path, including case-only differences on Windows; use distinct output names or preserve previous outputs before another run.
+- Batch collision checks compare selected meshes with other meshes in the current scene. Separate runs can still overwrite prior files when objects have been renamed or deleted, or when another `.blend` uses the same output directory; use distinct output names or preserve previous outputs before another run. Single-object export retains its existing overwrite behavior.
 
 The scripting operators are `bpy.ops.propforge.render`, `uv_check`, `topology_check`, `export_preset`, `batch` and the legacy `export`. The legacy operator continues to use the Unreal FBX preset.
 
@@ -46,7 +46,7 @@ For the complete local workflow, run `./tools/release_candidate.ps1 -RequireGpu`
 $blender = "C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe"
 .\tests\run_tests.ps1 -Blender $blender -Suite all -VerboseTests
 .\tools\build_extension.ps1 -Blender $blender
-& $blender --background --factory-startup --offline-mode --python-exit-code 1 --python tools/verify_release.py -- --zip dist/propforge-0.7.0.zip
+& $blender --background --factory-startup --offline-mode --python-exit-code 1 --python tools/verify_release.py -- --zip dist/propforge-1.0.0.zip
 ```
 
 The test runner accepts `-Suite baseline|extension|all`. Use `-Fast` to skip the slow render, export and packaging tests or `-AllowOtherVersion` to test a different Blender version. The PowerShell scripts accept `BLENDER_EXE` or `blender` on `PATH`. The build writes the validated ZIP and SHA-256 checksum to `dist/`. The smoke test runs from the installed ZIP in a disposable offline Blender profile and writes evidence to `tests/_output/`. See [the development report](DEVELOPMENT_REPORT.md) and [changelog](CHANGELOG.md).

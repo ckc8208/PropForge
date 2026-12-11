@@ -19,7 +19,7 @@ PKG_NAME = "propforge_ext_under_test"
 EXPECTED_MODULES = ("__init__", "constants", "utils", "stage", "render", "uv_geometry",
                     "uv_audit", "export", "operators", "properties", "ui",
                     "settings", "topology_geometry", "topology", "presets", "batch")
-VERSION = "0.7.0"
+VERSION = "1.0.0"
 # Modules that must stay importable without Blender's bpy (pure Python logic).
 PURE_MODULES = ("uv_geometry", "settings", "topology_geometry", "presets", "batch")
 

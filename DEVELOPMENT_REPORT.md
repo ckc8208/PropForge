@@ -1,5 +1,13 @@
 # PropForge v0.2.0 verification
 
+## Local v1.0.0 candidate — 2026-12-11
+
+`./tools/release_candidate.ps1 -RequireGpu` passed on Windows with Blender 5.3.1 (build `6dba84d904e6`). It ran 14 release-gate regressions, 32 prototype baseline tests and 200 extension tests: zero failures, errors or skips. Blender validated and built the ZIP; the installed extension passed the isolated offline install/restart, registration, GPU render and export smoke checks. The render used OptiX. Command log: `tests/_output/logs/local-v100-gate.log`; per-stage evidence: `tests/_output/release-gate/run-4bydp_j7/`. That run tested the uncommitted candidate at base commit `6a5e4d8`; only release documentation changed afterward. The local `dist/propforge-1.0.0.zip` SHA-256 is `4911152cd1d5b55c34595a2fd6d47dde2d43936f678c9ec59f6e871c5ca0a337`.
+
+The separate installed upgrade check passed using the hash-pinned published v0.2.0 ZIP and the v1.0.0 candidate. Command: `blender --background --factory-startup --offline-mode --python-exit-code 1 --python tools/verify_upgrade.py -- --from-zip dist/propforge-0.2.0.zip --to-zip dist/propforge-1.0.0.zip --report tests/_output/upgrade/v100-local-result.json`. Log: `tests/_output/logs/local-v100-upgrade.log`; evidence: `tests/_output/upgrade/verify-mx7c3zzn/`. The test checked 36 old settings across two scenes, user data, legacy export, disable/re-enable and removal. The source `.blend` remained unchanged.
+
+The local roadmap work was integrated out of version order: the v0.8 performance and v0.9 hardening changes were included in earlier development candidates rather than released as separately numbered packages. No Claude API was used. This is a local candidate, not a public release. Native Unreal, Unity and Godot imports, other platforms and other Blender versions were not tested in this run. UV coverage is an estimate; canceled UV checks may update a report, and cross-run output ownership cannot always be determined. See README for details.
+
 ## Local v1.0 development — 2026-12-11
 
 Local work started on `codex/local-v1`, without Claude API calls. An integration run on Blender 5.3.1 (build `6dba84d904e6`) completed 32 baseline and 156 extension tests with zero failures, errors or skips. Command: `./tests/run_tests.ps1 -Blender 'C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe' -Suite all -VerboseTests`. Log: `tests/_output/logs/local-v1-integration.log`. This run preceded the later UV-island and batch-collision changes and the version bump and is not final release evidence.
@@ -14,9 +22,9 @@ The local v0.6.0 gate passed on Blender 5.3.1 with `./tools/release_candidate.ps
 
 The local v0.7.0 gate passed on Blender 5.3.1 with `./tools/release_candidate.ps1 -RequireGpu`: 14 gate regressions, 32 baseline and 194 extension tests, with zero failures, errors or skips, and installed OptiX smoke. Evidence: `tests/_output/release-gate/run-e1z4ingn/` and `tests/_output/logs/local-v070-gate.log`. ZIP SHA-256: `b23d70fcbd625959c67295c67f1117e58377c4b433acf83b4492114714716811`. The UV recovery tests include object and multi-object Edit Mode, selection histories and cached status. Canceled checks may still update a Text Editor or disk UV report; see README.
 
-Focused Blender 5.3.1 runs covered review publication rollback (3 tests, `tests/_output/logs/review-publication-focused.log`), reserved batch output paths (3 tests, `tests/_output/logs/batch-reserved-path-focused.log`), and UV island connectivity and a 20,000-face stack (4 tests, `tests/_output/uv-island-focused.log`), all with zero failures, errors or skips. A fresh final GPU release gate and installed upgrade verification remain necessary. Review file rollback handles ordinary failures but cannot guarantee atomic recovery after a process or power failure.
+Focused Blender 5.3.1 runs covered review publication rollback (3 tests, `tests/_output/logs/review-publication-focused.log`), reserved batch output paths (3 tests, `tests/_output/logs/batch-reserved-path-focused.log`), and UV island connectivity and a 20,000-face stack (4 tests, `tests/_output/uv-island-focused.log`), all with zero failures, errors or skips. These earlier runs preceded the final gate and upgrade evidence above. Review file rollback handles ordinary failures but cannot guarantee atomic recovery after a process or power failure.
 
-Latest release gate completed on 2026-12-06 at 21:25 Europe/Zurich. The candidate was tested on Windows with Blender 5.3.0 (build `02f0899d78e3`), a Ryzen 9 7950X3D and an NVIDIA GeForce RTX 4080 SUPER. The release artifacts are in `dist/`.
+The v0.2.0 release gate completed on 2026-12-06 at 21:25 Europe/Zurich. That candidate was tested on Windows with Blender 5.3.0 (build `02f0899d78e3`), a Ryzen 9 7950X3D and an NVIDIA GeForce RTX 4080 SUPER. The release artifacts are in `dist/`.
 
 ## 2026-12-06 autonomous takeover and repeatable gate
 

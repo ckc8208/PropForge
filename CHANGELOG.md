@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0 — verified local candidate
+
+- Extend saved-batch collision preflight to meshes elsewhere in the current scene.
+- Add regressions for shared-mesh edit recovery and invalid UVs alongside valid geometry.
+- Include the accumulated local development changes described below. The local GPU release gate and installed upgrade check passed; public publication requires separate approval.
+
 ## 0.7.0 — local development
 
 - Explain unsupported Batch modes before processing.

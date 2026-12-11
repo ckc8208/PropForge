@@ -2,7 +2,7 @@
 
 ## Local development toward v1.0.0
 
-The detailed planned milestones are in `tools/agent_pipeline/product_roadmap.json`; local engineering does not require the agent pipeline or its API. Initial work on readiness diagnostics, UV reporting, review output recovery, batch collision checks and UV island performance is underway. A v1.0.0 candidate still requires completion and review of the roadmap, fresh release verification, and an installed upgrade test from the published v0.2.0 ZIP. No future publication is authorized by the v0.2.0 approval.
+The detailed planned milestones are in `tools/agent_pipeline/product_roadmap.json`; local engineering does not require the agent pipeline or its API. The v1.0.0 local candidate includes the planned readiness, UV, export, render, usability, performance and hardening work. Performance and hardening work landed in earlier candidates rather than separate v0.8 and v0.9 packages. The candidate passed a fresh GPU release gate and an installed upgrade from the published v0.2.0 ZIP; see the development report for evidence and README for limits. No future publication is authorized by the v0.2.0 approval.
 
 ## v0.2.0 — published prerelease
 

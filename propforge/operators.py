@@ -222,7 +222,7 @@ def _selected_meshes(context):
     return sorted((o for o in context.selected_objects if o.type == 'MESH'), key=lambda o: o.name)
 
 
-def _check_output_names(names, steps=STEP_ORDER):
+def _check_output_names(names, steps=STEP_ORDER, scene_names=()):
     """Reject ambiguous portable paths before a batch writes any object output."""
     seen = {}
     for name in names:
@@ -236,6 +236,15 @@ def _check_output_names(names, steps=STEP_ORDER):
                 f'Output name collision: "{seen[key]}" and "{name}". '
                 'Rename one object before processing the batch.')
         seen[key] = name
+    selected_names = set(names)
+    for name in scene_names:
+        if name in selected_names:
+            continue
+        selected = seen.get(_safe_name(name).casefold())
+        if selected is not None:
+            raise RuntimeError(
+                f'Output name collision: "{selected}" and "{name}". '
+                'Rename one object before processing the batch.')
 
 
 def _batch_step(context, obj, step):
@@ -297,7 +306,8 @@ class PROPFORGE_OT_batch(bpy.types.Operator):
                 raise RuntimeError('Save your .blend file first (File > Save As).')
             targets = [o.name for o in _selected_meshes(context)]
             if bpy.data.filepath:
-                _check_output_names(targets, steps)
+                _check_output_names(targets, steps,
+                                    (o.name for o in scene.objects if o.type == 'MESH'))
             if context.object and context.object.mode == 'EDIT':
                 bpy.ops.object.mode_set(mode='OBJECT')
             selection_changed = True
