@@ -29,11 +29,11 @@ class Layout:
 
 
 class BatchPanelReadinessTests(unittest.TestCase):
-    def draw_panel(self, selected, steps, saved):
+    def draw_panel(self, selected, steps, saved, mode='OBJECT'):
         scene = SimpleNamespace(propforge_last_batch='')
         for key in ('topology', 'uv', 'render', 'export'):
             setattr(scene, 'propforge_batch_' + key, key in steps)
-        context = SimpleNamespace(scene=scene,
+        context = SimpleNamespace(scene=scene, mode=mode,
                                   selected_objects=[SimpleNamespace(type=kind) for kind in selected])
         layout = Layout()
         ui = C.submodule('ui')
@@ -58,6 +58,17 @@ class BatchPanelReadinessTests(unittest.TestCase):
                 layout = self.draw_panel(['MESH'], {step}, saved=False)
                 self.assertIn('Save .blend for selected batch steps.', layout.labels)
                 self.assertEqual(layout.operators, [('propforge.batch', False)])
+
+    def test_unsupported_mode_has_actionable_hint(self):
+        layout = self.draw_panel(['MESH'], {'topology'}, saved=True, mode='SCULPT')
+        self.assertIn('Switch to Object or Edit Mode.', layout.labels)
+        self.assertEqual(layout.operators, [('propforge.batch', False)])
+
+    def test_object_and_edit_modes_allow_batch(self):
+        for mode in ('OBJECT', 'EDIT_MESH'):
+            with self.subTest(mode=mode):
+                layout = self.draw_panel(['MESH'], {'topology'}, saved=True, mode=mode)
+                self.assertEqual(layout.operators, [('propforge.batch', True)])
 
     def test_checks_work_unsaved_and_outputs_work_saved(self):
         for steps, saved in (({'topology', 'uv'}, False), ({'render', 'export'}, True)):

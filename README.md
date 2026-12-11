@@ -17,6 +17,7 @@ Save your `.blend` file before rendering or exporting. Paths beginning with `//`
 - **GPU rendering** uses your preferred Cycles backend if available, then tries OptiX, CUDA, HIP, Metal and oneAPI in that order. If Blender finds no supported GPU, PropForge uses the CPU and records the fallback in the report. It restores your device settings after rendering.
 - **Topology** checks the evaluated mesh with modifiers applied. Non-manifold edges with three or more incident faces, degenerate faces, repeated vertices within a face, duplicate faces, inconsistent winding and zero-length edges fail the check. Isolated vertices, loose edges and vertices within the merge distance in metres are warnings. Set the triangle budget to a positive number to warn when the evaluated mesh exceeds it; zero disables the budget. The report includes evaluated dimensions and transform warnings. Turn off **Allow N-gons** or **Allow open boundaries** to report those warnings too. Read `topology_report.txt` in the object's review folder or open the report in the Text Editor.
 - **UV Check** audits UV0 of the original editable mesh for overlaps, islands outside 0–1, collapsed faces and texel-density outliers. It selects affected faces in Edit Mode. The report distinguishes errors from advisory findings, lists summed UV triangle area, and estimates unique coverage of the 0–1 tile using a 256 × 256 sample grid. Small or thin islands can be missed or overestimated; the estimate does not cover UDIMs or padding. Read `uv_report.txt` in the object's review folder or open the report in the Text Editor. Topology and UV checks can run with an unsaved file.
+- A UV check can write its report before selecting faces. If selection later fails and the check is canceled, the Text Editor report or `uv_report.txt` may already contain the new audit; selection and cached sidebar status are restored.
 - **Export** bakes the evaluated mesh and transforms, converts scene units to metres and places the pivot at the origin while preserving the source object. Pick a preset in the sidebar.
 
 | Preset | Format | Axes and scaling | Output |
@@ -26,6 +27,7 @@ Save your `.blend` file before rendering or exporting. Paths beginning with `//`
 | Godot | GLB (glTF 2.0) | +Y up | `//export/Godot/<name>.glb` |
 
 - **Batch** runs the selected steps for every selected mesh. A failed step is recorded and processing continues. Batch restores the active object, selection and mode and reports UV findings without changing face selection. Any UV finding, including an advisory such as an intentional overlap, marks that batch step as failed so it is visible for review. Read `//review/batch_summary.txt` or the **PropForge Batch** text block. If two objects in a saved batch map to the same output name, rename one before starting the batch.
+- Collision checks cover objects in the current batch. Separate runs can overwrite prior files when different object names map to the same path, including case-only differences on Windows; use distinct output names or preserve previous outputs before another run.
 
 The scripting operators are `bpy.ops.propforge.render`, `uv_check`, `topology_check`, `export_preset`, `batch` and the legacy `export`. The legacy operator continues to use the Unreal FBX preset.
 
@@ -44,7 +46,7 @@ For the complete local workflow, run `./tools/release_candidate.ps1 -RequireGpu`
 $blender = "C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe"
 .\tests\run_tests.ps1 -Blender $blender -Suite all -VerboseTests
 .\tools\build_extension.ps1 -Blender $blender
-& $blender --background --factory-startup --offline-mode --python-exit-code 1 --python tools/verify_release.py -- --zip dist/propforge-0.6.0.zip
+& $blender --background --factory-startup --offline-mode --python-exit-code 1 --python tools/verify_release.py -- --zip dist/propforge-0.7.0.zip
 ```
 
 The test runner accepts `-Suite baseline|extension|all`. Use `-Fast` to skip the slow render, export and packaging tests or `-AllowOtherVersion` to test a different Blender version. The PowerShell scripts accept `BLENDER_EXE` or `blender` on `PATH`. The build writes the validated ZIP and SHA-256 checksum to `dist/`. The smoke test runs from the installed ZIP in a disposable offline Blender profile and writes evidence to `tests/_output/`. See [the development report](DEVELOPMENT_REPORT.md) and [changelog](CHANGELOG.md).

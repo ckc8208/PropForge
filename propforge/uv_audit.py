@@ -113,6 +113,72 @@ def _audit_uv(src, scene, texture_size, tolerance, progress=None):
                 face_count=count, world_area_eps=world_area_eps, meters_per_unit=mpu)
 
 
+def _capture_edit_history(context):
+    """Save active face and ordered BMesh selection history before leaving Edit Mode."""
+    saved = []
+    for obj in context.objects_in_mode_unique_data:
+        bm = bmesh.from_edit_mesh(obj.data)
+        for sequence in (bm.verts, bm.edges, bm.faces):
+            sequence.index_update()
+        types = ((bmesh.types.BMVert, 'verts'), (bmesh.types.BMEdge, 'edges'),
+                 (bmesh.types.BMFace, 'faces'))
+        history = [(name, item.index) for item in bm.select_history
+                   for kind, name in types if isinstance(item, kind)]
+        saved.append((obj, history, bm.faces.active.index if bm.faces.active else None))
+    return saved
+
+
+def _restore_edit_history(saved):
+    for obj, history, active_face in saved:
+        bm = bmesh.from_edit_mesh(obj.data)
+        for sequence in (bm.verts, bm.edges, bm.faces):
+            sequence.ensure_lookup_table()
+        bm.select_history.clear()
+        for name, index in history:
+            getattr(bm, name)[index].select_set(True)
+            bm.select_history.add(getattr(bm, name)[index])
+        bm.faces.active = bm.faces[active_face] if active_face is not None else None
+        bmesh.update_edit_mesh(obj.data, loop_triangles=False, destructive=False)
+
+
+def _capture_selection(context, src, old_mode):
+    """Snapshot state changed by UV face selection, after leaving edit mode."""
+    mesh = src.data
+    return {
+        'mode': old_mode,
+        'active': context.view_layer.objects.active,
+        'selected_objects': tuple(context.selected_objects),
+        'mesh_selection': tuple(tuple((item.select, item.hide) for item in collection)
+                                for collection in (mesh.vertices, mesh.edges, mesh.polygons)),
+        'uv_index': mesh.uv_layers.active_index if mesh.uv_layers else None,
+        'select_mode': tuple(context.scene.tool_settings.mesh_select_mode),
+        'uv_sync': context.scene.tool_settings.use_uv_select_sync,
+    }
+
+
+def _restore_selection(context, src, state):
+    """Restore UV selection changes on failure; preserve successful behavior."""
+    if context.object and context.object.mode != 'OBJECT':
+        bpy.ops.object.mode_set(mode='OBJECT')
+    for collection, values in zip((src.data.vertices, src.data.edges, src.data.polygons),
+                                  state['mesh_selection']):
+        for item, (selected, hidden) in zip(collection, values):
+            item.hide = hidden
+            item.select = selected
+    if state['uv_index'] is not None:
+        src.data.uv_layers.active_index = state['uv_index']
+    for obj in list(context.selected_objects):
+        obj.select_set(False)
+    for obj in state['selected_objects']:
+        obj.select_set(True)
+    context.view_layer.objects.active = state['active']
+    settings = context.scene.tool_settings
+    settings.mesh_select_mode = state['select_mode']
+    settings.use_uv_select_sync = state['uv_sync']
+    if state['mode'] == 'EDIT':
+        bpy.ops.object.mode_set(mode='EDIT')
+
+
 def _select_problem_faces(context, src, faces):
     if context.object and context.object.mode != 'OBJECT':
         bpy.ops.object.mode_set(mode='OBJECT')

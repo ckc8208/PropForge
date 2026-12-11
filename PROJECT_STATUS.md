@@ -2,7 +2,7 @@
 
 ## Local v1.0 development — 2026-12-11
 
-Work has started on `codex/local-v1` without using the Claude API. The local extension version is 0.6.0; it is a development candidate, not a published release. Readiness diagnostics, UV report improvements, review-output rollback, export preflight, usability and UV performance work are in progress. The complete roadmap and release verification are not yet finished. See the development report for actual test evidence.
+Work has started on `codex/local-v1` without using the Claude API. The local extension version is 0.7.0; it is a development candidate, not a published release. Readiness diagnostics, UV report improvements, review-output rollback, export preflight, usability and UV performance work are in progress. The complete roadmap and release verification are not yet finished. See the development report for actual test evidence.
 
 Updated 2026-12-06 (Europe/Zurich).
 

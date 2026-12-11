@@ -11,7 +11,9 @@ from .presets import get_preset, output_relative_path
 from .render import _clipping_line, _clipping_summary, _review_renders
 from .settings import settings_from_scene
 from .topology import _check_topology
-from .uv_audit import _audit_uv, _format_uv_report, _select_problem_faces
+from .uv_audit import (_audit_uv, _capture_edit_history, _capture_selection,
+                       _format_uv_report, _restore_edit_history,
+                       _restore_selection, _select_problem_faces)
 from .utils import _active_mesh, _folder, _message, _safe_name
 
 
@@ -72,11 +74,17 @@ class PROPFORGE_OT_uv_check(_MeshButton, bpy.types.Operator):
         started = False
         old_mode = context.object.mode if context.object else 'OBJECT'
         completed = False
+        selection_state = None
+        edit_history = None
+        scene = context.scene
+        old_status = (scene.propforge_last_uv, scene.propforge_last_uv_object,
+                      scene.propforge_last_action)
         try:
             src = _active_mesh(context)
             if src.library or src.data.library:
                 raise RuntimeError('Make the linked mesh local before selecting its UV problem faces.')
             if context.object.mode == 'EDIT':
+                edit_history = _capture_edit_history(context)
                 bpy.ops.object.mode_set(mode='OBJECT')
             scene = context.scene
             size = scene.propforge_texture_px
@@ -101,6 +109,7 @@ class PROPFORGE_OT_uv_check(_MeshButton, bpy.types.Operator):
             except OSError as exc:
                 path_line = 'Disk write failed; full report is in Blender Text Editor.'
                 self.report({'WARNING'}, str(exc))
+            selection_state = _capture_selection(context, src, old_mode)
             _select_problem_faces(context, src, result['selected'])
             scene.propforge_last_action = path_line
             self.report({'INFO'}, f"UV Check: {len(result['selected'])} faces selected. " + path_line)
@@ -115,8 +124,15 @@ class PROPFORGE_OT_uv_check(_MeshButton, bpy.types.Operator):
         finally:
             if started:
                 wm.progress_end()
-            if not completed and old_mode == 'EDIT' and context.object and context.object.mode != 'EDIT':
-                bpy.ops.object.mode_set(mode='EDIT')
+            if not completed:
+                (scene.propforge_last_uv, scene.propforge_last_uv_object,
+                 scene.propforge_last_action) = old_status
+                if selection_state is not None:
+                    _restore_selection(context, src, selection_state)
+                elif old_mode == 'EDIT' and context.object and context.object.mode != 'EDIT':
+                    bpy.ops.object.mode_set(mode='EDIT')
+                if edit_history is not None and context.mode == 'EDIT_MESH':
+                    _restore_edit_history(edit_history)
 
 
 class PROPFORGE_OT_export(_MeshButton, bpy.types.Operator):

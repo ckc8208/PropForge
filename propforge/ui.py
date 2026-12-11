@@ -157,6 +157,8 @@ class PROPFORGE_PT_batch(_Section, bpy.types.Panel):
         selected_steps = {key for key in keys if getattr(scene, 'propforge_batch_' + key)}
         if not count:
             hint = 'Select a mesh to process.'
+        elif getattr(context, 'mode', None) not in {'OBJECT', 'EDIT_MESH'}:
+            hint = 'Switch to Object or Edit Mode.'
         elif not selected_steps:
             hint = 'Select at least one batch step.'
         elif not bpy.data.filepath and selected_steps.intersection({'render', 'export'}):

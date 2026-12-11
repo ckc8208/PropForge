@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.0 — local development
+
+- Explain unsupported Batch modes before processing.
+- Restore UV-selection state if a UV check fails after changing selection.
+
 ## 0.6.0 — local development
 
 - Record the source scene frame and subframe in review render metadata.
