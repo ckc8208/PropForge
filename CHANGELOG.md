@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0 — local development
+
+- Record the source scene frame and subframe in review render metadata.
+- Explain that Batch treats UV advisories as findings requiring review, preserving its existing strict result policy.
+
 ## 0.5.0 — local development
 
 - Preflight exporter settings and evaluated transforms before creating output directories.

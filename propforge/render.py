@@ -393,7 +393,7 @@ def _format_render_settings(settings, device_info):
     return lines
 
 
-def _format_review_info(object_name, asset_info, clipping, render_info=None):
+def _format_review_info(object_name, asset_info, clipping, render_info=None, source_frame=None):
     width, depth, height = asset_info['dimensions_cm']
     lines = [
         'PROPFORGE REVIEW',
@@ -432,6 +432,10 @@ def _format_review_info(object_name, asset_info, clipping, render_info=None):
     ])
     if render_info is not None:
         lines.extend(_format_render_settings(*render_info))
+    if source_frame is not None:
+        frame, subframe = source_frame
+        lines.extend(['', 'SOURCE SNAPSHOT',
+                      f'Source frame: {frame} | Subframe: {float(subframe)!r}'])
     return '\n'.join(lines) + '\n'
 
 
@@ -506,6 +510,7 @@ def _review_renders(context, src, settings=None, device_report=None):
                 _render_device(settings) as device_info:
             if device_report is not None:
                 device_report.update(device_info)
+            source_frame = (stage.original_scene.frame_current, stage.original_scene.frame_subframe)
             model, matrix = _snapshot(context, src, stage)
             # Translation is irrelevant to a centered review. Remove it before
             # multiplying float32 coordinates: distant props would otherwise
@@ -558,7 +563,7 @@ def _review_renders(context, src, settings=None, device_report=None):
                 clipping.append(_check_saved_clipping(clay_path, three_quarter_mask))
                 (work / 'info.txt').write_text(
                     _format_review_info(src.name, asset_info, clipping,
-                                        (settings, device_info)), encoding='utf-8')
+                                        (settings, device_info), source_frame), encoding='utf-8')
                 filenames = [v[0] for v in VIEW_DIRECTIONS] + [
                     '05_silhouette.png', '06_clay_three_quarter.png', 'info.txt']
                 _publish_review(work, folder, filenames)

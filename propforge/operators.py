@@ -239,7 +239,8 @@ def _batch_step(context, obj, step):
         _, report = _format_uv_report(obj, result, size, tolerance, include_metrics=True)
         _write_report(obj, 'uv_report.txt', report)
         count = len(result['selected'])
-        return count == 0, f'{count} problem faces' if count else 'no problem faces'
+        return count == 0, (f'{count} problem faces; batch treats all findings, '
+                            'including advisories, as failed' if count else 'no problem faces')
     if step == 'render':
         settings = settings_from_scene(scene)
         device = {}

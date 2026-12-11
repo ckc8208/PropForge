@@ -177,7 +177,8 @@ def _format_uv_report(src, result, size, tolerance, include_metrics=False):
         lines += ['', 'FINDING SEVERITY',
                   'Errors: missing or invalid UVs, collapsed UVs, and invalid or degenerate geometry.',
                   'Advisories: overlaps, islands outside 0-1, and texel density outliers may be intentional.',
-                  'All findings remain selected for inspection.']
+                  'All findings remain selected for inspection.',
+                  'Batch treats any finding, including advisories, as a failed UV step.']
         if missing:
             lines += ['', 'UV area: N/A (UV0 missing)',
                       'Estimated 0-1 tile coverage: N/A (UV0 missing)']
