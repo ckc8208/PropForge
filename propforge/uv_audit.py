@@ -7,7 +7,7 @@ import bmesh
 import bpy
 
 from .constants import UV_AREA_EPS, UV_EPS
-from .uv_geometry import (_bounds, _density_stats, _overlapping_faces,
+from .uv_geometry import (_bounds, _density_stats, _overlapping_faces, _tile_coverage,
                           _triangle_area, _uv_islands)
 from .utils import _meters_per_unit
 
@@ -104,6 +104,7 @@ def _audit_uv(src, scene, texture_size, tolerance, progress=None):
     }
     bad = set().union(*categories.values())
     return dict(categories=categories, selected=bad, density=density,
+                tile_coverage=_tile_coverage(tri['uv'] for tri in triangles) if uv is not None else None,
                 uv_area_sum=math.fsum(tri['area'] for tri in triangles),
                 density_world_area=math.fsum(sample[2] for sample in samples),
                 density_uv_area=math.fsum(sample[1] for sample in samples),
@@ -178,12 +179,18 @@ def _format_uv_report(src, result, size, tolerance, include_metrics=False):
                   'Advisories: overlaps, islands outside 0-1, and texel density outliers may be intentional.',
                   'All findings remain selected for inspection.']
         if missing:
-            lines += ['', 'UV area: N/A (UV0 missing)']
+            lines += ['', 'UV area: N/A (UV0 missing)',
+                      'Estimated 0-1 tile coverage: N/A (UV0 missing)']
         else:
+            coverage = result['tile_coverage']
             lines += ['', f"Summed UV triangle area: {result['uv_area_sum']:.6g} UV units squared",
+                      ('Estimated 0-1 tile coverage: N/A (numeric overflow)' if coverage is None else
+                       f'Estimated 0-1 tile coverage: {coverage * 100:.2f}% (256 x 256 center samples)'),
                       f"Valid density sample UV area: {result['density_uv_area']:.6g} UV units squared",
                       f"Valid density sample surface area: {result['density_world_area']:.6g} square metres",
-                      'UV areas include overlaps and tiles outside 0-1; they are not unique coverage.']
+                      'UV areas include overlaps and tiles outside 0-1; they are not unique coverage.',
+                      'Coverage counts overlapping UVs once and excludes invalid or collapsed triangles.',
+                      'Sampling may miss or overestimate small or thin islands; it does not measure padding or UDIMs.']
     lines += ['', 'INTERPRETATION',
               '- Checks original editable geometry, not modifier-generated faces.',
               '- Both faces of a UV overlap are selected, including intentional stacks.',

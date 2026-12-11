@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.5.0 — local development
+
+- Preflight exporter settings and evaluated transforms before creating output directories.
+- Explain unavailable single-object actions and identify cached results for a different active object.
+- Skip repeated and out-of-tile triangles in the UV coverage estimator.
+
+## 0.4.0 — local development
+
+- Estimate 0–1 UV tile coverage using center samples, counting overlap once and explaining sampling limits.
+- Explain missing Batch prerequisites in the sidebar, and restore a temporarily enabled exporter after export.
+
 ## 0.3.0 — local development
 
 - Report evaluated triangle counts, an optional triangle budget, bounds and transform advisories.

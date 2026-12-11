@@ -14,6 +14,78 @@ def _triangle_area(points):
     return abs(_cross2(*points)) * 0.5
 
 
+def _tile_coverage(triangles, resolution=256):
+    """Estimate union coverage in UV tile 0-1 using a grid of sample centers.
+
+    Overlapping triangles count once. Invalid or collapsed triangles are
+    excluded. Return None if finite coordinates overflow intermediate maths.
+    """
+    if not isinstance(resolution, int) or resolution <= 0:
+        raise ValueError('coverage resolution must be a positive integer')
+    rows = [0] * resolution
+    full_row = (1 << resolution) - 1
+    full_rows = 0
+    # Bound the optimization's memory even for meshes with entirely unique UVs.
+    seen = set()
+    for points in triangles:
+        if not all(math.isfinite(v) for point in points for v in point):
+            continue
+        area = _triangle_area(points)
+        if not math.isfinite(area):
+            return None
+        if area <= UV_AREA_EPS:
+            continue
+        # Continue validating later triangles even when all samples are covered:
+        # finite input can still overflow, in which case the estimate is N/A.
+        if full_rows == resolution:
+            continue
+        if max(p[0] for p in points) < 0.0 or min(p[0] for p in points) > 1.0:
+            continue
+        bottom = max(0.0, min(p[1] for p in points))
+        top = min(1.0, max(p[1] for p in points))
+        if bottom > top:
+            continue
+        key = tuple(tuple(p) for p in points)
+        if key in seen:
+            continue
+        if len(seen) < 65536:
+            seen.add(key)
+        first = max(0, math.ceil(bottom * resolution - 0.5))
+        last = min(resolution - 1, math.floor(top * resolution - 0.5))
+        for row in range(first, last + 1):
+            if rows[row] == full_row:
+                continue
+            y = (row + 0.5) / resolution
+            intersections = []
+            for i in range(3):
+                a, b = points[i], points[(i + 1) % 3]
+                if min(a[1], b[1]) <= y <= max(a[1], b[1]):
+                    if a[1] == b[1]:
+                        intersections.extend((a[0], b[0]))
+                    else:
+                        denominator = b[1] - a[1]
+                        numerator = y - a[1]
+                        if not math.isfinite(denominator) or not math.isfinite(numerator):
+                            return None
+                        t = numerator / denominator
+                        x = (1.0 - t) * a[0] + t * b[0]
+                        if not math.isfinite(x):
+                            return None
+                        intersections.append(x)
+            if not intersections:
+                continue
+            left, right = max(0.0, min(intersections)), min(1.0, max(intersections))
+            if left > right:
+                continue
+            lo = max(0, math.ceil(left * resolution - 0.5))
+            hi = min(resolution - 1, math.floor(right * resolution - 0.5))
+            if lo <= hi:
+                rows[row] |= ((1 << (hi - lo + 1)) - 1) << lo
+                if rows[row] == full_row:
+                    full_rows += 1
+    return sum(row.bit_count() for row in rows) / (resolution * resolution)
+
+
 def _intersection_area(a, b):
     """Sutherland-Hodgman clipping: containment counts; boundary contact does not."""
     polygon = list(a)

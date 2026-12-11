@@ -4,6 +4,7 @@
 import math
 import os
 import tempfile
+from contextlib import contextmanager
 from pathlib import Path
 
 import bpy
@@ -65,6 +66,19 @@ def _fbx_operator():
     return _exporter_operator(get_preset('UNREAL'))
 
 
+@contextmanager
+def _scoped_exporter(preset):
+    """Restore the runtime add-on state if obtaining the exporter enables it."""
+    import addon_utils
+    _, was_loaded = addon_utils.check(preset.addon)
+    try:
+        yield _exporter_operator(preset)
+    finally:
+        _, is_loaded = addon_utils.check(preset.addon)
+        if is_loaded and not was_loaded:
+            addon_utils.disable(preset.addon, default_set=False)
+
+
 def _export_unreal(context, src):
     return _export_asset(context, src, 'UNREAL')
 
@@ -72,14 +86,16 @@ def _export_unreal(context, src):
 def _export_asset(context, src, preset_key='UNREAL'):
     """Export `src` with an engine preset (UNREAL, UNITY or GODOT); return the file path."""
     preset = get_preset(preset_key)
-    folder = _folder('export', src)
-    if preset.subfolder:
-        folder = folder / preset.subfolder
-        folder.mkdir(parents=True, exist_ok=True)
-    output = folder / (_safe_name(src.name) + preset.extension)
+    if not bpy.data.filepath:
+        raise RuntimeError('Save your .blend file first (File > Save As).')
     unit_scale = _meters_per_unit(context.scene)
-    operator = _exporter_operator(preset)
-    with _object_mode(context), _temporary_stage(context) as stage:
+    with _scoped_exporter(preset) as operator, _object_mode(context), _temporary_stage(context) as stage:
+        required = set(preset.args) | {'filepath'}
+        available = set(operator.get_rna_type().properties.keys())
+        missing = required - available
+        if missing:
+            raise RuntimeError(f"This {preset.label} exporter lacks required settings: "
+                               + ', '.join(sorted(missing)))
         obj, world_matrix = _snapshot(context, src, stage)
         # Origin becomes (0,0,0), without translating the shape relative to its pivot.
         world_matrix.translation = Vector((0.0, 0.0, 0.0))
@@ -93,15 +109,14 @@ def _export_asset(context, src, preset_key='UNREAL'):
         stage.layer.objects.active = obj
         obj.select_set(True, view_layer=stage.layer)
         stage.layer.update()
+        folder = _folder('export', src)
+        if preset.subfolder:
+            folder = folder / preset.subfolder
+            folder.mkdir(parents=True, exist_ok=True)
+        output = folder / (_safe_name(src.name) + preset.extension)
         with tempfile.TemporaryDirectory(prefix='.fbx_', dir=str(folder)) as work:
             staged = Path(work) / output.name
             args = dict(preset.args, filepath=str(staged))
-            required = set(args)
-            available = set(operator.get_rna_type().properties.keys())
-            missing = required - available
-            if missing:
-                raise RuntimeError(f"This {preset.label} exporter lacks required settings: "
-                                   + ', '.join(sorted(missing)))
             with context.temp_override(scene=stage.scene, view_layer=stage.layer,
                                        active_object=obj, object=obj,
                                        selected_objects=[obj], selected_editable_objects=[obj]):

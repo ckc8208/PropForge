@@ -19,6 +19,24 @@ def _result_box(layout, text):
     return box
 
 
+def _single_action_hint(context, require_saved=False):
+    obj = context.active_object
+    if not obj or obj.type != 'MESH' or not obj.select_get():
+        return 'Select an active mesh.'
+    if getattr(context, 'mode', None) not in {'OBJECT', 'EDIT_MESH'}:
+        return 'Switch to Object or Edit Mode.'
+    if require_saved and not bpy.data.filepath:
+        return 'Save .blend before this operation.'
+    return ''
+
+
+def _cached_result_hint(layout, context, name):
+    obj = context.active_object
+    if obj and obj.type == 'MESH' and obj.name != name:
+        layout.label(text='Result is for a different object.', icon='INFO')
+    layout.label(text='Recheck after editing.', icon='INFO')
+
+
 class PROPFORGE_PT_panel(bpy.types.Panel):
     bl_label = 'PropForge'
     bl_idname = 'PROPFORGE_PT_panel'
@@ -57,8 +75,12 @@ class PROPFORGE_PT_render(_Section, bpy.types.Panel):
         col.prop(scene, 'propforge_render_device', expand=True)
         col.prop(scene, 'propforge_resolution')
         col.prop(scene, 'propforge_samples')
+        hint = _single_action_hint(context, require_saved=True)
+        if hint:
+            layout.label(text=hint, icon='INFO')
         row = layout.row()
         row.scale_y = 1.4
+        row.enabled = not hint
         row.operator('propforge.render', icon='RENDER_STILL')
 
 
@@ -80,6 +102,7 @@ class PROPFORGE_PT_topology(_Section, bpy.types.Panel):
             name, _, rest = scene.propforge_last_topology.partition('\n')
             box = _result_box(layout, rest)
             box.label(text='Object: ' + name, icon='INFO')
+            _cached_result_hint(box, context, name)
 
 
 class PROPFORGE_PT_uv(_Section, bpy.types.Panel):
@@ -99,7 +122,7 @@ class PROPFORGE_PT_uv(_Section, bpy.types.Panel):
             box.label(text='Last UV check: ' + scene.propforge_last_uv_object)
             for line in scene.propforge_last_uv.splitlines():
                 box.label(text=line)
-            box.label(text='Recheck after editing.', icon='INFO')
+            _cached_result_hint(box, context, scene.propforge_last_uv_object)
 
 
 class PROPFORGE_PT_export(_Section, bpy.types.Panel):
@@ -109,8 +132,12 @@ class PROPFORGE_PT_export(_Section, bpy.types.Panel):
     def draw(self, context):
         layout, scene = self.layout, context.scene
         layout.prop(scene, 'propforge_export_preset', text='Engine')
+        hint = _single_action_hint(context, require_saved=True)
+        if hint:
+            layout.label(text=hint, icon='INFO')
         row = layout.row()
         row.scale_y = 1.4
+        row.enabled = not hint
         row.operator('propforge.export_preset', icon='EXPORT')
 
 
@@ -124,10 +151,23 @@ class PROPFORGE_PT_batch(_Section, bpy.types.Panel):
         count = sum(1 for o in context.selected_objects if o.type == 'MESH')
         layout.label(text=f'{count} selected mesh object(s)')
         col = layout.column(align=True)
-        for key in ('topology', 'uv', 'render', 'export'):
+        keys = ('topology', 'uv', 'render', 'export')
+        for key in keys:
             col.prop(scene, 'propforge_batch_' + key)
+        selected_steps = {key for key in keys if getattr(scene, 'propforge_batch_' + key)}
+        if not count:
+            hint = 'Select a mesh to process.'
+        elif not selected_steps:
+            hint = 'Select at least one batch step.'
+        elif not bpy.data.filepath and selected_steps.intersection({'render', 'export'}):
+            hint = 'Save .blend for selected batch steps.'
+        else:
+            hint = ''
+        if hint:
+            layout.label(text=hint, icon='INFO')
         row = layout.row()
         row.scale_y = 1.4
+        row.enabled = not hint
         row.operator('propforge.batch', icon='PLAY')
         if scene.propforge_last_batch:
             _result_box(layout, scene.propforge_last_batch)
