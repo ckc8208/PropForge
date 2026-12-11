@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 — local development
+
+- Report evaluated triangle counts, an optional triangle budget, bounds and transform advisories.
+- Explain UV findings and report summed UV triangle area and valid density sample areas; summed area is not unique coverage.
+- Restore previous review outputs after a publication error when possible, retaining backups if restoration fails.
+- Reject batches whose review output would collide with the batch summary, and avoid quadratic work on identical UV edge stacks.
+
 ## 0.2.0
 
 ### Added

@@ -85,7 +85,7 @@ class PROPFORGE_OT_uv_check(_MeshButton, bpy.types.Operator):
             started = True
             result = _audit_uv(src, scene, size, tolerance,
                                progress=lambda fraction: wm.progress_update(fraction * 100))
-            summary, report = _format_uv_report(src, result, size, tolerance)
+            summary, report = _format_uv_report(src, result, size, tolerance, include_metrics=True)
             name = 'UV Review - ' + src.name
             text = bpy.data.texts.get(name) or bpy.data.texts.new(name)
             text.clear()
@@ -154,7 +154,8 @@ class PROPFORGE_OT_topology_check(_MeshButton, bpy.types.Operator):
             scene = context.scene
             outcome = _check_topology(
                 context, src, scene.propforge_topology_allow_ngons,
-                scene.propforge_topology_allow_open, scene.propforge_topology_merge_distance)
+                scene.propforge_topology_allow_open, scene.propforge_topology_merge_distance,
+                scene.propforge_topology_triangle_budget)
             name = 'Topology Review - ' + src.name
             text = bpy.data.texts.get(name) or bpy.data.texts.new(name)
             text.clear()
@@ -205,11 +206,15 @@ def _selected_meshes(context):
     return sorted((o for o in context.selected_objects if o.type == 'MESH'), key=lambda o: o.name)
 
 
-def _check_output_names(names):
+def _check_output_names(names, steps=STEP_ORDER):
     """Reject ambiguous portable paths before a batch writes any object output."""
     seen = {}
     for name in names:
         key = _safe_name(name).casefold()
+        if key == 'batch_summary.txt' and any(step in steps for step in ('topology', 'uv', 'render')):
+            raise RuntimeError(
+                f'Output name collision: "{name}" conflicts with the batch summary file. '
+                'Rename the object before processing the batch.')
         if key in seen:
             raise RuntimeError(
                 f'Output name collision: "{seen[key]}" and "{name}". '
@@ -223,14 +228,15 @@ def _batch_step(context, obj, step):
     if step == 'topology':
         outcome = _check_topology(
             context, obj, scene.propforge_topology_allow_ngons,
-            scene.propforge_topology_allow_open, scene.propforge_topology_merge_distance)
+            scene.propforge_topology_allow_open, scene.propforge_topology_merge_distance,
+            scene.propforge_topology_triangle_budget)
         _write_report(obj, 'topology_report.txt', outcome['report'])
         detail = '; '.join(outcome['summary'][1:]) or 'no issues'
         return outcome['passed'], detail
     if step == 'uv':
         size, tolerance = scene.propforge_texture_px, scene.propforge_density_tolerance
         result = _audit_uv(obj, scene, size, tolerance)
-        _, report = _format_uv_report(obj, result, size, tolerance)
+        _, report = _format_uv_report(obj, result, size, tolerance, include_metrics=True)
         _write_report(obj, 'uv_report.txt', report)
         count = len(result['selected'])
         return count == 0, f'{count} problem faces' if count else 'no problem faces'
@@ -274,7 +280,7 @@ class PROPFORGE_OT_batch(bpy.types.Operator):
                 raise RuntimeError('Save your .blend file first (File > Save As).')
             targets = [o.name for o in _selected_meshes(context)]
             if bpy.data.filepath:
-                _check_output_names(targets)
+                _check_output_names(targets, steps)
             if context.object and context.object.mode == 'EDIT':
                 bpy.ops.object.mode_set(mode='OBJECT')
             selection_changed = True

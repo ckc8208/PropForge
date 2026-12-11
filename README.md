@@ -14,8 +14,8 @@ Save your `.blend` file before rendering or exporting. Paths beginning with `//`
 
 - **Review Render** creates four shaded views, a binary silhouette, a matte clay image and an `info.txt` report in `//review/<object>/`. The report includes dimensions, triangle count, materials, white clipping and the device used. Choose CPU or GPU, a square resolution of 64–8192 px and 1–4096 samples. The defaults are CPU, 1024 px and 64 samples. The silhouette mask uses 16 samples.
 - **GPU rendering** uses your preferred Cycles backend if available, then tries OptiX, CUDA, HIP, Metal and oneAPI in that order. If Blender finds no supported GPU, PropForge uses the CPU and records the fallback in the report. It restores your device settings after rendering.
-- **Topology** checks the evaluated mesh with modifiers applied. Non-manifold edges with three or more incident faces, degenerate faces, repeated vertices within a face, duplicate faces, inconsistent winding and zero-length edges fail the check. Isolated vertices, loose edges and vertices within the merge distance in metres are warnings. Turn off **Allow N-gons** or **Allow open boundaries** to report those warnings too. Read `topology_report.txt` in the object's review folder or open the report in the Text Editor.
-- **UV Check** audits UV0 of the original editable mesh for overlaps, islands outside 0–1, collapsed faces and texel-density outliers. It selects affected faces in Edit Mode. Read `uv_report.txt` in the object's review folder or open the report in the Text Editor. Topology and UV checks can run with an unsaved file.
+- **Topology** checks the evaluated mesh with modifiers applied. Non-manifold edges with three or more incident faces, degenerate faces, repeated vertices within a face, duplicate faces, inconsistent winding and zero-length edges fail the check. Isolated vertices, loose edges and vertices within the merge distance in metres are warnings. Set the triangle budget to a positive number to warn when the evaluated mesh exceeds it; zero disables the budget. The report includes evaluated dimensions and transform warnings. Turn off **Allow N-gons** or **Allow open boundaries** to report those warnings too. Read `topology_report.txt` in the object's review folder or open the report in the Text Editor.
+- **UV Check** audits UV0 of the original editable mesh for overlaps, islands outside 0–1, collapsed faces and texel-density outliers. It selects affected faces in Edit Mode. The report distinguishes errors from advisory findings and lists summed UV triangle area, which can exceed the unique covered area when UVs overlap. Read `uv_report.txt` in the object's review folder or open the report in the Text Editor. Topology and UV checks can run with an unsaved file.
 - **Export** bakes the evaluated mesh and transforms, converts scene units to metres and places the pivot at the origin while preserving the source object. Pick a preset in the sidebar.
 
 | Preset | Format | Axes and scaling | Output |
@@ -30,7 +30,7 @@ The scripting operators are `bpy.ops.propforge.render`, `uv_check`, `topology_ch
 
 ## Tested scope and limits
 
-- Windows with Blender 5.3.0 was used for validation. Other platforms and later Blender versions remain unverified.
+- Windows with Blender 5.3.0 and 5.3.1 was used for validation. Other platforms and Blender versions remain unverified.
 - All three presets were round-tripped through Blender's importers. Native Unreal, Unity and Godot imports remain unverified. The tools target static meshes. Realize Geometry Nodes instances before review or export.
 - Topology checks do not weld or select geometry, detect self-intersections, or detect non-manifold fans connected only by a vertex. UV auditing covers UV0 only.
 - Batch runs synchronously and long renders can keep Blender busy. GPU rendering depends on the installed drivers. PropForge enables the non-CPU devices of its chosen backend for the duration of the render.
@@ -43,7 +43,7 @@ For the complete local workflow, run `./tools/release_candidate.ps1 -RequireGpu`
 $blender = "C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe"
 .\tests\run_tests.ps1 -Blender $blender -Suite all -VerboseTests
 .\tools\build_extension.ps1 -Blender $blender
-& $blender --background --factory-startup --offline-mode --python-exit-code 1 --python tools/verify_release.py -- --zip dist/propforge-0.2.0.zip
+& $blender --background --factory-startup --offline-mode --python-exit-code 1 --python tools/verify_release.py -- --zip dist/propforge-0.3.0.zip
 ```
 
 The test runner accepts `-Suite baseline|extension|all`. Use `-Fast` to skip the slow render, export and packaging tests or `-AllowOtherVersion` to test a different Blender version. The PowerShell scripts accept `BLENDER_EXE` or `blender` on `PATH`. The build writes the validated ZIP and SHA-256 checksum to `dist/`. The smoke test runs from the installed ZIP in a disposable offline Blender profile and writes evidence to `tests/_output/`. See [the development report](DEVELOPMENT_REPORT.md) and [changelog](CHANGELOG.md).

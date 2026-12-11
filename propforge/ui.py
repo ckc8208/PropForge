@@ -72,6 +72,7 @@ class PROPFORGE_PT_topology(_Section, bpy.types.Panel):
         col.prop(scene, 'propforge_topology_allow_ngons')
         col.prop(scene, 'propforge_topology_allow_open')
         col.prop(scene, 'propforge_topology_merge_distance')
+        col.prop(scene, 'propforge_topology_triangle_budget')
         row = layout.row()
         row.scale_y = 1.4
         row.operator('propforge.topology_check', icon='MESH_DATA')

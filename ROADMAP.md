@@ -1,5 +1,9 @@
 # PropForge roadmap
 
+## Local development toward v1.0.0
+
+The detailed planned milestones are in `tools/agent_pipeline/product_roadmap.json`; local engineering does not require the agent pipeline or its API. Initial work on readiness diagnostics, UV reporting, review output recovery, batch collision checks and UV island performance is underway. A v1.0.0 candidate still requires completion and review of the roadmap, fresh release verification, and an installed upgrade test from the published v0.2.0 ZIP. No future publication is authorized by the v0.2.0 approval.
+
 ## v0.2.0 — published prerelease
 
 - Preserved and audited the inherited implementation.

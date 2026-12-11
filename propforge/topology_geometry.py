@@ -26,11 +26,12 @@ def analyze_topology(coords, faces, edges=None, area_eps=1.0e-12, merge_distance
     """Return a dict of topology findings (index sets plus counts)."""
     edge_faces = defaultdict(list)       # undirected edge -> [(face, directed a, b)]
     used_vertices = set()
-    ngons, tris, quads = set(), 0, 0
+    ngons, tris, quads, triangle_count = set(), 0, 0, 0
     degenerate_faces, repeated_vertex_faces = set(), set()
     duplicate_faces, face_keys = set(), {}
     for fi, face in enumerate(faces):
         n = len(face)
+        triangle_count += max(0, n - 2)
         used_vertices.update(face)
         if n == 3:
             tris += 1
@@ -83,6 +84,7 @@ def analyze_topology(coords, faces, edges=None, area_eps=1.0e-12, merge_distance
         'vertex_count': len(coords), 'face_count': len(faces),
         'edge_count': len(edge_faces) + len(loose_edges),
         'triangles': tris, 'quads': quads, 'ngon_faces': ngons,
+        'triangle_count': triangle_count,
         'degenerate_faces': degenerate_faces,
         'repeated_vertex_faces': repeated_vertex_faces,
         'duplicate_faces': duplicate_faces,
@@ -177,6 +179,7 @@ def format_topology_report(name, result, passed, findings, merge_distance):
         f"Faces: {result['face_count']:,}",
         f"Triangles: {result['triangles']:,} | Quads: {result['quads']:,} | "
         f"N-gons: {len(result['ngon_faces']):,}",
+        f"Triangulated faces: {result['triangle_count']:,}",
         f'Merge distance: {merge_distance:g} metres (after modifiers and world scale)',
         '',
         'RESULT: ' + ('PASS' if passed else 'FAIL'),

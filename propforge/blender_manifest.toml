@@ -1,7 +1,7 @@
 schema_version = "1.0.0"
 
 id = "propforge"
-version = "0.2.0"
+version = "0.3.0"
 name = "PropForge"
 tagline = "Review, validate and export static game props"
 maintainer = "PropForge contributors"

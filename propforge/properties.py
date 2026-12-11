@@ -14,7 +14,7 @@ PROPS = ('propforge_texture_px', 'propforge_density_tolerance',
          'propforge_render_device', 'propforge_resolution', 'propforge_samples',
          'propforge_export_preset',
          'propforge_topology_allow_ngons', 'propforge_topology_allow_open',
-         'propforge_topology_merge_distance', 'propforge_last_topology',
+         'propforge_topology_merge_distance', 'propforge_topology_triangle_budget', 'propforge_last_topology',
          'propforge_batch_topology', 'propforge_batch_uv', 'propforge_batch_render',
          'propforge_batch_export', 'propforge_last_batch')
 
@@ -55,6 +55,9 @@ def register():
     S.propforge_topology_merge_distance = FloatProperty(
         name='Merge distance (m)', default=1.0e-4, min=0.0, max=1.0, precision=5,
         description='Vertices closer than this many metres are reported as duplicates; 0 disables')
+    S.propforge_topology_triangle_budget = IntProperty(
+        name='Triangle budget', default=0, min=0, max=1000000000,
+        description='Warn when the evaluated mesh exceeds this triangle count; 0 disables')
     S.propforge_last_topology = StringProperty(default='')
 
     for key, label, default in (('topology', 'Topology check', True), ('uv', 'UV check', True),

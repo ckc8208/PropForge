@@ -104,6 +104,9 @@ def _audit_uv(src, scene, texture_size, tolerance, progress=None):
     }
     bad = set().union(*categories.values())
     return dict(categories=categories, selected=bad, density=density,
+                uv_area_sum=math.fsum(tri['area'] for tri in triangles),
+                density_world_area=math.fsum(sample[2] for sample in samples),
+                density_uv_area=math.fsum(sample[1] for sample in samples),
                 islands=islands, outside_islands=outside_islands,
                 missing=uv is None, uv_name=mesh.uv_layers[0].name if uv is not None else '(missing)',
                 face_count=count, world_area_eps=world_area_eps, meters_per_unit=mpu)
@@ -137,7 +140,7 @@ def _select_problem_faces(context, src, faces):
     bmesh.update_edit_mesh(src.data, loop_triangles=False, destructive=False)
 
 
-def _format_uv_report(src, result, size, tolerance):
+def _format_uv_report(src, result, size, tolerance, include_metrics=False):
     cats = result['categories']
     stats = result['density']
     missing = result['missing']
@@ -169,6 +172,18 @@ def _format_uv_report(src, result, size, tolerance):
                   f"Weighted coefficient of variation: {stats['cv']:.3f}%",
                   f"Accepted interval: {stats['lower']:.3f} to {stats['upper']:.3f} px/m",
                   f"Valid density samples (triangles): {stats['triangles']}"]
+    if include_metrics:
+        lines += ['', 'FINDING SEVERITY',
+                  'Errors: missing or invalid UVs, collapsed UVs, and invalid or degenerate geometry.',
+                  'Advisories: overlaps, islands outside 0-1, and texel density outliers may be intentional.',
+                  'All findings remain selected for inspection.']
+        if missing:
+            lines += ['', 'UV area: N/A (UV0 missing)']
+        else:
+            lines += ['', f"Summed UV triangle area: {result['uv_area_sum']:.6g} UV units squared",
+                      f"Valid density sample UV area: {result['density_uv_area']:.6g} UV units squared",
+                      f"Valid density sample surface area: {result['density_world_area']:.6g} square metres",
+                      'UV areas include overlaps and tiles outside 0-1; they are not unique coverage.']
     lines += ['', 'INTERPRETATION',
               '- Checks original editable geometry, not modifier-generated faces.',
               '- Both faces of a UV overlap are selected, including intentional stacks.',

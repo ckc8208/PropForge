@@ -3,6 +3,7 @@
 
 import math
 import os
+import shutil
 import struct
 import tempfile
 import zlib
@@ -451,6 +452,48 @@ def _make_clay(stage, path):
         stage.layer.update()
 
 
+def _publish_review(work, folder, filenames):
+    """Publish a review set, restoring previous files if a replacement fails.
+
+    If restoration itself fails, retain the recovery directory and report its
+    path. A process crash or power loss can still interrupt the transaction.
+    """
+    recovery = Path(tempfile.mkdtemp(prefix='.review-recovery_', dir=str(folder)))
+    backed_up = []
+    published = []
+    try:
+        for filename in filenames:
+            destination = folder / filename
+            if os.path.lexists(destination):
+                if destination.is_dir() and not destination.is_symlink():
+                    raise IsADirectoryError(str(destination))
+                os.replace(destination, recovery / filename)
+                backed_up.append(filename)
+            os.replace(work / filename, destination)
+            published.append(filename)
+    except Exception as exc:
+        errors = []
+        for filename in reversed(published):
+            if filename not in backed_up:
+                try:
+                    (folder / filename).unlink()
+                except OSError as restore_error:
+                    errors.append(f'{filename}: {restore_error}')
+        for filename in reversed(backed_up):
+            try:
+                os.replace(recovery / filename, folder / filename)
+            except OSError as restore_error:
+                errors.append(f'{filename}: {restore_error}')
+        if errors:
+            raise RuntimeError(
+                f'Review publication failed ({exc}); restoration was incomplete. '
+                f'Previous files are retained where possible in {recovery}. '
+                + '; '.join(errors)) from exc
+        shutil.rmtree(recovery)
+        raise
+    shutil.rmtree(recovery)
+
+
 def _review_renders(context, src, settings=None, device_report=None):
     """Render the review set. `device_report`, if given, receives the device info dict."""
     settings = settings or RenderSettings()
@@ -518,8 +561,7 @@ def _review_renders(context, src, settings=None, device_report=None):
                                         (settings, device_info)), encoding='utf-8')
                 filenames = [v[0] for v in VIEW_DIRECTIONS] + [
                     '05_silhouette.png', '06_clay_three_quarter.png', 'info.txt']
-                for filename in filenames:
-                    os.replace(work / filename, folder / filename)
+                _publish_review(work, folder, filenames)
                 wm.progress_update(6)
     finally:
         wm.progress_end()

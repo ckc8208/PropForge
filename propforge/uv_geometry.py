@@ -118,13 +118,25 @@ def _uv_islands(face_edges, face_count):
             i = parents[i]
         return i
     edges = defaultdict(list)
+    # Exact repeats can share a representative: they have the same tolerance
+    # relationship to every future UV pair, so retaining each copy is redundant.
+    # This keeps highly stacked non-manifold edges from growing quadratically.
+    exact = defaultdict(dict)
     def close(a, b):
         return abs(a[0] - b[0]) <= UV_EPS and abs(a[1] - b[1]) <= UV_EPS
     for face, edge, uv_start, uv_end in face_edges:
+        pair = (tuple(uv_start), tuple(uv_end))
+        finite = all(math.isfinite(value) for uv in pair for value in uv)
+        representative = exact[edge].get(pair) if finite else None
+        if representative is not None:
+            parents[root(face)] = root(representative)
+            continue
         for other, other_start, other_end in edges[edge]:
             if close(uv_start, other_start) and close(uv_end, other_end):
                 parents[root(face)] = root(other)
         edges[edge].append((face, uv_start, uv_end))
+        if finite:
+            exact[edge][pair] = face
     groups = defaultdict(set)
     for face in range(face_count):
         groups[root(face)].add(face)
