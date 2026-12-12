@@ -10,6 +10,10 @@ def rect(x0, y0, x1, y1):
             ((x0, y0), (x1, y1), (x0, y1))]
 
 
+def reverse_winding(triangle):
+    return (triangle[0], triangle[2], triangle[1])
+
+
 def brute_coverage(triangles, resolution):
     def cross(a, b, p):
         return (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])
@@ -46,6 +50,24 @@ class UVCoverageTests(unittest.TestCase):
                      ((.3, .35), (.24, .72), (.6, .89))]
         self.assertEqual(self.geometry._tile_coverage(triangles, resolution=32),
                          brute_coverage(triangles, 32))
+
+    def test_mirrored_winding_shared_diagonal_counts_samples_once(self):
+        coverage = self.geometry._tile_coverage
+        square = rect(0, 0, 1, 1)
+        mixed = [reverse_winding(square[0]), square[1]]
+        for triangles in (mixed, list(reversed(mixed))):
+            self.assertEqual(coverage(triangles, resolution=17), 1.0)
+            self.assertEqual(coverage(triangles, resolution=256), 1.0)
+
+    def test_mirrored_winding_clipped_matches_reference(self):
+        coverage = self.geometry._tile_coverage
+        clipped = rect(-.25, .1, .75, 1.1)
+        mixed = [clipped[0], reverse_winding(clipped[1])]
+        reference = brute_coverage(mixed, 17)
+        self.assertGreater(reference, 0.0)
+        self.assertLess(reference, 1.0)
+        for triangles in (mixed, list(reversed(mixed))):
+            self.assertEqual(coverage(triangles, resolution=17), reference)
 
     def test_degenerate_nonfinite_and_subpixel_geometry(self):
         triangles = [((0, 0), (0, 0), (0, 0)),
