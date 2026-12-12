@@ -20,7 +20,7 @@ The v1.0.0 release includes readiness, UV, export, render, usability, performanc
 ## After publication
 
 - Collect reproducible bug reports and workflow feedback from game developers and environment artists. Prioritize fixes that improve repeated production use.
-- Check representative exported assets in native Unreal, Unity and Godot projects. Document engine import settings from those checks.
+- Check representative exported assets in native Unreal and Unity projects. The Godot field radio import has been checked in Godot 4.8 on Linux with documented default settings (see [the Godot import check](examples/field-radio/GODOT.md)); other engine versions and platforms remain open.
 - Broaden platform and Blender-version coverage as test environments become available.
 - Measure time and memory on real large props and scenes. Use those results to guide batch progress, cancellation and performance work.
 

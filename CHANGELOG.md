@@ -6,6 +6,7 @@
 - Add issue and pull request templates for reproducible feedback.
 - Add reporting, contribution and test guidance, and link it from the README.
 - Record the observed public v1.0.0 release in project status and roadmap.
+- Verify the field radio Godot GLB in Godot 4.8 on Linux with default import settings and document the measured dimensions, pivot, facing, materials and repeatable headless check.
 
 ## 1.0.0 — 2026-12-11
 

@@ -2,7 +2,7 @@
 
 ## Public release and contributor readiness — 2026-12-12
 
-GitHub lists [v1.0.0](https://github.com/ckc8208/PropForge/releases/tag/v1.0.0) as a public release published on 2026-12-11 at 15:32 UTC, pointing to `0cb7960`. The earlier local candidate notes below are historical. The extension source matches v1.0.0. The [field radio walkthrough](examples/field-radio/) includes a Blender file, six reference renders and three reports. Independent platform and native engine tests are welcome. See [contributor guidance](CONTRIBUTING.md) for how to report results.
+GitHub lists [v1.0.0](https://github.com/ckc8208/PropForge/releases/tag/v1.0.0) as a public release published on 2026-12-11 at 15:32 UTC, pointing to `0cb7960`. The earlier local candidate notes below are historical. The extension source matches v1.0.0. The [field radio walkthrough](examples/field-radio/) includes a Blender file, six reference renders and three reports. Its Godot GLB import was checked in Godot 4.8 on Linux with default settings and matched the Blender reference (see the [Godot import check](examples/field-radio/GODOT.md)). Independent platform and other native engine tests are welcome. See [contributor guidance](CONTRIBUTING.md) for how to report results.
 
 ## Local v1.0 development — 2026-12-11
 

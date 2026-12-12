@@ -34,6 +34,6 @@ Look beside the saved file in `review/FieldRadio/` for all six images, [info.txt
 
 Choose **Export → Engine → Godot**, then **Export**. Find `export/Godot/FieldRadio.glb` beside the saved file. The mesh has its origin at the base and faces Blender −Y. Its world bounds in Blender are approximately **36.25 cm wide × 16.145 cm deep × 29.915 cm high**. The front has the dial and grille. The orange grip is on top.
 
-The example run verified creation of the GLB. Native engine results are still needed. If you try an import, please [check existing issues](https://github.com/ckc8208/PropForge/issues) and share the versions, settings and measurements. Describe how the asset appears before making any manual adjustments.
+The GLB has also been imported into Godot 4.8 on Linux with default import settings: the measured size, base pivot, top handle, front facing and nine materials matched the Blender reference with no manual corrections. See the [Godot import check](GODOT.md) for the repeatable steps, recorded import settings and limits. If you try an import on another engine, version or platform, please [check existing issues](https://github.com/ckc8208/PropForge/issues) and share the versions, settings and measurements. Describe how the asset appears before making any manual adjustments.
 
 The original sample mesh and reference outputs are provided under [GPL-3.0-or-later](../../LICENSE).
