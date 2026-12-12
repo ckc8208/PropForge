@@ -1,5 +1,9 @@
 # PropForge v0.2.0 verification
 
+## Contributor documentation — 2026-12-12
+
+GitHub's public release listing and API show v1.0.0 published on 2026-12-11 at 15:32 UTC and associated with commit `0cb7960`. This observation updates the publication status in the earlier candidate records below; it does not establish approval history. Contributor documentation was prepared locally. No Blender tests or release gate were run for this documentation-only change; the earlier gate evidence applies only to the code it tested, not to a new release.
+
 ## Local v1.0.0 candidate — 2026-12-11
 
 `./tools/release_candidate.ps1 -RequireGpu` passed on Windows with Blender 5.3.1 (build `6dba84d904e6`). It ran 14 release-gate regressions, 32 prototype baseline tests and 200 extension tests: zero failures, errors or skips. Blender validated and built the ZIP; the installed extension passed the isolated offline install/restart, registration, GPU render and export smoke checks. The render used OptiX. Command log: `tests/_output/logs/local-v100-gate.log`; per-stage evidence: `tests/_output/release-gate/run-4bydp_j7/`. That run tested the uncommitted candidate at base commit `6a5e4d8`; only release documentation changed afterward. The local `dist/propforge-1.0.0.zip` SHA-256 is `4911152cd1d5b55c34595a2fd6d47dde2d43936f678c9ec59f6e871c5ca0a337`.

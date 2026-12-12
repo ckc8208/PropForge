@@ -52,3 +52,7 @@ $blender = "C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe"
 The test runner accepts `-Suite baseline|extension|all`. Use `-Fast` to skip the slow render, export and packaging tests or `-AllowOtherVersion` to test a different Blender version. The PowerShell scripts accept `BLENDER_EXE` or `blender` on `PATH`. The build writes the validated ZIP and SHA-256 checksum to `dist/`. The smoke test runs from the installed ZIP in a disposable offline Blender profile and writes evidence to `tests/_output/`. See [the development report](DEVELOPMENT_REPORT.md) and [changelog](CHANGELOG.md).
 
 The original single-file prototype is preserved as `blender_prop_review_updated.py`. Run it from Blender's Scripting workspace to open the original **Review** sidebar. Its `prop_review.*` operator IDs allow it to coexist with the extension.
+
+## Contribute
+
+Bug reports, workflow feedback, documentation and code contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for reporting guidance, development setup and test commands.

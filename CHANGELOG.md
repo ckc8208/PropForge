@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — contributor guidance
+
+- Add reporting, contribution and test guidance, and link it from the README.
+- Record the observed public v1.0.0 release in project status and roadmap.
+
 ## 1.0.0 — verified local candidate
 
 - Extend saved-batch collision preflight to meshes elsewhere in the current scene.

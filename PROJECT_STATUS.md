@@ -1,5 +1,9 @@
 # PropForge project status
 
+## Public release and contributor readiness — 2026-12-12
+
+GitHub lists [v1.0.0](https://github.com/ckc8208/PropForge/releases/tag/v1.0.0) as a public release published on 2026-12-11 at 15:32 UTC, pointing to `0cb7960`. This public observation supersedes the earlier local-candidate publication status below; the record below describes the state when it was written. Contributor guidance has been prepared locally. Its publication, and any future release, requires the applicable user approval.
+
 ## Local v1.0 development — 2026-12-11
 
 The local v1.0.0 candidate on `codex/local-v1` passed the full Blender 5.3.1 GPU release gate and the installed upgrade check from the published v0.2.0 ZIP. It has not been published. Readiness diagnostics, UV report improvements, review-output rollback, export preflight, usability and UV performance work are included. The candidate has documented limitations around estimated UV coverage, canceled UV report publication and cross-run output ownership. No Claude API was used. See the development report for actual test evidence and scope.
