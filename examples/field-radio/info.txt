@@ -1,0 +1,40 @@
+PROPFORGE REVIEW
+Object: FieldRadio
+Dimensions (cm, width x depth x height): 36.250001 x 16.145000 x 29.914999
+Triangle count: 21,280
+Material count: 9
+Material slots (including empty slots): 9
+
+Dimensions: world-axis bounding box, X width / Y depth / Z height.
+Dimensions and triangles include current viewport-evaluated modifiers.
+Materials: unique assigned, non-empty materials before review overrides.
+Scene units are respected; Unit System NONE means 1 Blender unit = 1 metre.
+
+EXPOSURE / PURE-WHITE CHECK
+View transform: AgX | Look: None | Exposure: 0 EV | Gamma: 1
+Light power: 25% of the original rig (fixed for all assets).
+Target: at most 0.5% pure-white object pixels in EACH shaded view.
+Measured from the saved 8-bit PNG after AgX; pure white = RGB (255, 255, 255).
+Object mask: opaque geometry with >= 50% pixel coverage; background excluded.
+The geometry mask ignores shader transparency/displacement, as does the silhouette.
+05_silhouette.png is intentionally binary and is not an exposure test.
+
+01_front.png: PASS | 0.000000% pure white (0 / 334,865 object pixels)
+02_back.png: PASS | 0.000000% pure white (0 / 357,107 object pixels)
+03_three_quarter.png: PASS | 0.000000% pure white (0 / 300,129 object pixels)
+04_top.png: PASS | 0.000000% pure white (0 / 202,121 object pixels)
+06_clay_three_quarter.png: PASS | 0.000000% pure white (0 / 300,129 object pixels)
+
+White clipping: PASS (worst 0.000000%; limit 0.5%).
+
+CLAY
+06_clay_three_quarter.png uses the same camera and lights as 03_three_quarter.png.
+Matte clay: scene-linear base colour (0.5, 0.5, 0.5), roughness 1, metallic 0, specular 0.
+Only a temporary view-layer override is used; original material assignments are unchanged.
+
+RENDER SETTINGS
+Requested device: GPU | Used: GPU (OPTIX)
+Resolution: 1024 x 1024 px | Samples: 64 (silhouette mask: 16)
+
+SOURCE SNAPSHOT
+Source frame: 1 | Subframe: 0.0

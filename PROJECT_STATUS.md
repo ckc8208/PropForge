@@ -2,7 +2,7 @@
 
 ## Public release and contributor readiness — 2026-12-12
 
-GitHub lists [v1.0.0](https://github.com/ckc8208/PropForge/releases/tag/v1.0.0) as a public release published on 2026-12-11 at 15:32 UTC, pointing to `0cb7960`. This public observation supersedes the earlier local-candidate publication status below; the record below describes the state when it was written. Contributor guidance has been prepared locally. Its publication, and any future release, requires the applicable user approval.
+GitHub lists [v1.0.0](https://github.com/ckc8208/PropForge/releases/tag/v1.0.0) as a public release published on 2026-12-11 at 15:32 UTC, pointing to `0cb7960`. The earlier local candidate notes below are historical. The extension source matches v1.0.0. The [field radio walkthrough](examples/field-radio/) includes a Blender file, six reference renders and three reports. Independent platform and native engine tests are welcome. See [contributor guidance](CONTRIBUTING.md) for how to report results.
 
 ## Local v1.0 development — 2026-12-11
 

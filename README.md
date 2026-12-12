@@ -1,12 +1,26 @@
 # PropForge
 
-PropForge is an offline Blender extension for reviewing and exporting static game props. It needs no other add-ons or Python packages. It requires Blender 5.3 or newer and is licensed under [GPL-3.0-or-later](LICENSE).
+Check a static game prop for mesh and UV problems, render six review images and export to FBX or GLB from one Blender sidebar. PropForge runs offline in **Blender 5.3+** with no extra packages. [GPL-3.0-or-later](LICENSE)
+
+**[Download v1.0.0 for Blender](https://github.com/ckc8208/PropForge/releases/download/v1.0.0/propforge-1.0.0.zip)** · [Try the field radio](examples/field-radio/) · [Report a problem](https://github.com/ckc8208/PropForge/issues/new/choose) · [Contribute](CONTRIBUTING.md)
+
+| Shaded view | Silhouette | Clay |
+| :---: | :---: | :---: |
+| ![Teal field radio with an orange handle](examples/field-radio/03_three_quarter.png) | ![Radio silhouette showing the opening under the handle](examples/field-radio/05_silhouette.png) | ![Clay view of the speaker grille and controls](examples/field-radio/06_clay_three_quarter.png) |
+
+These images came from one **Review Renders** run. Inspect the [triangle budget warning](examples/field-radio/topology_report.txt), [UV audit](examples/field-radio/uv_report.txt) and [render measurements](examples/field-radio/info.txt).
 
 ## Install
 
-1. Download the installable ZIP for your version from [GitHub Releases](https://github.com/ckc8208/PropForge/releases), or build it from this checkout as shown below.
+1. Download `propforge-1.0.0.zip` from the [release assets](https://github.com/ckc8208/PropForge/releases/tag/v1.0.0). Leave it zipped. The GitHub source archives are for development.
 2. In Blender, open **Edit > Preferences > Get Extensions**. Use the top-right menu to choose **Install from Disk…**, then select the ZIP.
 3. Enable **PropForge**. In the 3D Viewport, press `N` and open the **PropForge** tab.
+
+## First check
+
+Open [FieldRadio.blend](https://github.com/ckc8208/PropForge/raw/refs/heads/main/examples/field-radio/FieldRadio.blend) in a writable folder. With the radio selected, set **Topology → Triangle budget** to **10000** and run **Topology Check**. Look for a warning about 21,280 triangles. A mesh can pass the geometry checks and still exceed your budget.
+
+The [walkthrough](examples/field-radio/) covers UVs, rendering and GLB export. You can also select your own meshes and choose **Batch → Process Selected** to run topology and UV checks together.
 
 ## Use PropForge
 
@@ -55,4 +69,4 @@ The original single-file prototype is preserved as `blender_prop_review_updated.
 
 ## Contribute
 
-Bug reports, workflow feedback, documentation and code contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for reporting guidance, development setup and test commands.
+Try the sample on another platform or import its export in a game engine. Include versions and settings with your results so someone else can repeat the check. See [open tasks](https://github.com/ckc8208/PropForge/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22help%20wanted%22) and the [contributor guide](CONTRIBUTING.md).

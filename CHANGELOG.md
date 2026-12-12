@@ -2,14 +2,16 @@
 
 ## Unreleased — contributor guidance
 
+- Add an original field radio sample, six reference renders, reports and a walkthrough for topology, UV checks and GLB export.
+- Add issue and pull request templates for reproducible feedback.
 - Add reporting, contribution and test guidance, and link it from the README.
 - Record the observed public v1.0.0 release in project status and roadmap.
 
-## 1.0.0 — verified local candidate
+## 1.0.0 — 2026-12-11
 
 - Extend saved-batch collision preflight to meshes elsewhere in the current scene.
 - Add regressions for shared-mesh edit recovery and invalid UVs alongside valid geometry.
-- Include the accumulated local development changes described below. The local GPU release gate and installed upgrade check passed; public publication requires separate approval.
+- Include the accumulated local development changes described below. The local GPU release gate and installed upgrade check passed. See the [public release](https://github.com/ckc8208/PropForge/releases/tag/v1.0.0).
 
 ## 0.7.0 — local development
 

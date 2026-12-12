@@ -1,0 +1,13 @@
+PROPFORGE -- TOPOLOGY CHECK
+Object: FieldRadio
+Vertices: 10,864 | Edges: 20,488 | Faces: 9,848
+Triangles: 72 | Quads: 9,730 | N-gons: 46
+Triangulated faces: 21,280
+Merge distance: 0.0001 metres (after modifiers and world scale)
+
+RESULT: PASS
+WARNING: Triangle budget exceeded (21,280 / 10,000); simplify the evaluated mesh or raise the budget: 1
+
+Evaluated mesh (modifiers applied). Open boundaries and n-gons are reported only when disallowed in the PropForge settings.
+Evaluated world-axis bounds (m): 0.3625 x 0.16145 x 0.29915
+World basis axis lengths: 1 x 1 x 1

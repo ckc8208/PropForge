@@ -1,4 +1,10 @@
-# PropForge v0.2.0 verification
+# PropForge verification
+
+## Field radio and v1.0.0 source verification — 2026-12-12
+
+On Windows, `./tools/release_candidate.ps1 -RequireGpu` passed with Blender 5.3.1 (build `6dba84d904e6`) at `95209f2` with unrelated local automation changes present. The run covered 14 gate regressions, 32 baseline tests and 200 extension tests with zero failures, errors or skips. Blender validated and built the package. The isolated install, restart, registration, OptiX render and three export smoke checks passed. The ZIP SHA-256 `4911152cd1d5b55c34595a2fd6d47dde2d43936f678c9ec59f6e871c5ca0a337` matches the GitHub v1.0.0 ZIP digest. Logs are in `tests/_output/community-demo/release-gate.log` and `tests/_output/release-gate/run-kb0393dl/`. The extension code is unchanged from tag v1.0.0. The walkthrough and reference files were added after this gate.
+
+Separate background checks used `blender --background --factory-startup --offline-mode --disable-autoexec --python-exit-code 1 --python tests/_output/community-demo/check.py` and the same command with `validate.py`. These local scripts and their logs (`check.log`, `validate.log`) are in the ignored evidence directory. The [walkthrough](examples/field-radio/) describes the equivalent checks in Blender. With a 10,000 triangle budget the sample produced one warning for 21,280 triangles. With the budget disabled it passed without warnings. UV0 selected zero faces initially and all 9,848 faces after shifting UVs one tile right. The run wrote six 1024 px PNGs using OptiX. The GLB contained one mesh, nine materials and 21,280 triangles. Both scripts completed without skipped steps. These checks used the source extension and did not test interactive UI actions, native game engines or other platforms.
 
 ## Contributor documentation — 2026-12-12
 

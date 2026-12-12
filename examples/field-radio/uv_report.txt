@@ -1,0 +1,79 @@
+PROPFORGE -- UV CHANNEL 0
+============================================================
+Object: FieldRadio
+UV0: UVMap
+Overlapping faces: 0
+Outside 0-1 islands: 0
+Collapsed UV faces: 0
+Degenerate 3D faces: 0
+Invalid UV/3D: 0/0
+Density min/median/max (px/m):
+1513.8 / 1932.3 / 1933.8
+Spread: 1.28x; outlier faces: 0
+Selected faces: 0 / 9848
+
+Blender version: 5.3.1
+Texture assumption: 2048 x 2048 pixels, direct UV0 mapping.
+Density tolerance: +/-25% of surface-area-weighted median.
+Meters per Blender unit: 1
+UV islands: 672
+
+FACE INDICES BELOW ARE ZERO-BASED BLENDER POLYGON INDICES.
+
+Missing UV0: 0
+(none)
+
+Invalid UV coordinates: 0
+(none)
+
+Overlapping UV faces: 0
+(none)
+
+Faces in islands outside 0-1: 0
+(none)
+
+Collapsed UV faces / triangles: 0
+(none)
+
+Degenerate geometry faces / triangles: 0
+(none)
+
+Invalid geometry coordinates: 0
+(none)
+
+Texel density outlier faces: 0
+(none)
+
+Surface-area-weighted mean: 1894.895 px/m
+Weighted coefficient of variation: 4.267%
+Accepted interval: 1449.250 to 2415.417 px/m
+Valid density samples (triangles): 21280
+
+FINDING SEVERITY
+Errors: missing or invalid UVs, collapsed UVs, and invalid or degenerate geometry.
+Advisories: overlaps, islands outside 0-1, and texel density outliers may be intentional.
+All findings remain selected for inspection.
+Batch treats any finding, including advisories, as a failed UV step.
+
+Summed UV triangle area: 0.759209 UV units squared
+Estimated 0-1 tile coverage: 75.48% (256 x 256 center samples)
+Valid density sample UV area: 0.759209 UV units squared
+Valid density sample surface area: 0.88524 square metres
+UV areas include overlaps and tiles outside 0-1; they are not unique coverage.
+Coverage counts overlapping UVs once and excludes invalid or collapsed triangles.
+Sampling may miss or overestimate small or thin islands; it does not measure padding or UDIMs.
+
+INTERPRETATION
+- Checks original editable geometry, not modifier-generated faces.
+- Both faces of a UV overlap are selected, including intentional stacks.
+- Touching edges/vertices are not overlaps; overlap uses triangle clipping.
+- An outside island is selected in full, not only its outside faces.
+- Collapsed/degenerate includes a face containing ANY near-zero-area triangle.
+- Density outliers are diagnostic, not automatically artistic mistakes.
+- Density spread does not measure directional distortion or island padding.
+- Tile/UDIM/material mapping changes and texture size differences are not inferred.
+- Missing UV0 cannot be distinguished into per-face missing assignments:
+  a UV layer contains values for every corner; uninitialized UVs collapse.
+- Source modifiers can create extra UV issues: check an applied COPY if needed.
+- UV weld/bounds tolerance: 1e-06; UV area epsilon: 1e-14.
+- 3D area epsilon for this object: 2.46963e-15 square meters.

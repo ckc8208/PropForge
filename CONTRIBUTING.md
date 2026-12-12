@@ -2,6 +2,14 @@
 
 Bug reports, documentation improvements, testing feedback and focused code changes are welcome. PropForge is a free, offline Blender extension for static game props, licensed under GPL-3.0-or-later.
 
+## Start with a real workflow
+
+- **Artists** can run the [field radio walkthrough](examples/field-radio/) and describe any step that was unclear. A screenshot or a small documentation fix helps.
+- **Game developers** can import an export into a native engine. Check the dimensions, facing direction, pivot and materials. Include the importer settings and version. A successful Blender re-import alone cannot verify these.
+- **Python contributors** can start with a small regression in `tests/extension/`. Include a failing example when reporting a bug and check the fix on the same input.
+
+Browse [help wanted](https://github.com/ckc8208/PropForge/labels/help%20wanted) or [good first issues](https://github.com/ckc8208/PropForge/labels/good%20first%20issue). If a task is already open, add your findings there. Use the [issue templates](https://github.com/ckc8208/PropForge/issues/new/choose) for new reports. Issues and pull requests are public.
+
 ## Report a problem
 
 Open a [GitHub issue](https://github.com/ckc8208/PropForge/issues) and include your operating system, Blender and PropForge versions, what you expected, what happened, and steps to reproduce it. Include the relevant error text and, if possible, a minimal example file that you are allowed to share. Remove private or proprietary content first. For export problems, include the chosen preset and whether the result was checked in Blender or in a game engine.
