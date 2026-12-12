@@ -1,5 +1,21 @@
 # PropForge verification
 
+## Field radio checks on Linux - 2026-12-12
+
+The field radio walkthrough from issue #2 was reproduced on Linux with the published v1.0.0 extension ZIP (SHA-256 `4911152cd1d5b55c34595a2fd6d47dde2d43936f678c9ec59f6e871c5ca0a337`, matching the published checksum file). Platform: Debian GNU/Linux 12 (bookworm), x86_64, Intel Xeon, 2 cores; Blender 5.3.1 linux-x64 (build `6dba84d904e6`, bundled Python 3.13.13). On this minimal system the Blender tarball first needed the `libxfixes3`, `libxi6`, `libxkbcommon0` and `libgl1` apt packages (missing `libXfixes.so.3`, `libXi.so.6`, `libxkbcommon.so.0` and `libGL.so.1`); a desktop install will usually already have them. The primary Blender download host returned HTTP 403 to curl in this environment, so the same tarball was fetched from a public Blender mirror. Blender validated the ZIP (`--command extension validate`) and it was installed and enabled in a disposable offline profile with the headless equivalents of Get Extensions install-from-disk (`extension repo-add` plus `extension install-file --enable`); all six `propforge.*` operators registered in a fresh background process.
+
+Checks ran headlessly (`--background --offline-mode --python-exit-code 1`) on a writable copy of `FieldRadio.blend`, calling the same operators the sidebar buttons call:
+
+- Topology with a 10,000 triangle budget: PASS with the expected warning `Triangle budget exceeded (21,280 / 10,000)`. The written `topology_report.txt` is byte-identical to the Windows reference in `examples/field-radio/`.
+- Topology with the budget set to 0: PASS with `No issues found.` The 21,280 triangle warning disappears, as documented.
+- UV Check (2048 px, 25% tolerance) on the original: 0 faces selected, 0 outside islands, density min/median/max 1513.8 / 1932.3 / 1933.8 px/m. The written `uv_report.txt` is byte-identical to the reference report, including the 75.48% estimated tile coverage.
+- Shifted UV exercise on the copy (all UV0 loop coordinates moved +1.0 in U, the programmatic equivalent of the walkthrough's UV Editor `G`, `X`, `1`, `Enter`): 672 outside 0-1 islands and 9,848 of 9,848 faces selected, matching the walkthrough.
+- Review render on CPU at 256 px and 8 samples: all six PNGs (four shaded views, silhouette, clay) written at 256 x 256 plus `info.txt`, which records `Requested device: CPU | Used: CPU`, 21,280 triangles and white clipping PASS (worst 0.000000%). The render operator finished in about 1.8 seconds on this machine.
+
+The regression suites also ran on this Linux Blender: `tests/extension/run_extension.py` reported 200 tests with zero failures, errors or skips, and `tests/blender_baseline/run_baseline.py` reported 32 tests with zero failures, errors or skips.
+
+Not covered by this run: interactive sidebar/GUI clicks (background operator calls were used instead), GPU rendering (no GPU in this environment), the walkthrough's GLB export step, macOS, and native game engine imports. No code changes were needed for Linux; the only platform-specific steps were the shared libraries above and the mirror download.
+
 ## Field radio and v1.0.0 source verification — 2026-12-12
 
 On Windows, `./tools/release_candidate.ps1 -RequireGpu` passed with Blender 5.3.1 (build `6dba84d904e6`) at `95209f2` with unrelated local automation changes present. The run covered 14 gate regressions, 32 baseline tests and 200 extension tests with zero failures, errors or skips. Blender validated and built the package. The isolated install, restart, registration, OptiX render and three export smoke checks passed. The ZIP SHA-256 `4911152cd1d5b55c34595a2fd6d47dde2d43936f678c9ec59f6e871c5ca0a337` matches the GitHub v1.0.0 ZIP digest. Logs are in `tests/_output/community-demo/release-gate.log` and `tests/_output/release-gate/run-kb0393dl/`. The extension code is unchanged from tag v1.0.0. The walkthrough and reference files were added after this gate.
