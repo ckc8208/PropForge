@@ -47,7 +47,7 @@ The scripting operators are `bpy.ops.propforge.render`, `uv_check`, `topology_ch
 
 ## Tested scope and limits
 
-- Windows with Blender 5.3.0 and 5.3.1 was used for validation. Other platforms and Blender versions remain unverified.
+- Windows with Blender 5.3.0 and 5.3.1 was used for validation. The field radio topology, UV and CPU render checks were also reproduced on Debian 12 Linux (x86_64) with Blender 5.3.1; see the [development report](DEVELOPMENT_REPORT.md). macOS, other Blender versions, the Linux GUI and Linux GPU rendering remain unverified.
 - All three presets were round-tripped through Blender's importers. Native Unreal, Unity and Godot imports remain unverified. The tools target static meshes. Realize Geometry Nodes instances before review or export.
 - Topology checks do not weld or select geometry, detect self-intersections, or detect non-manifold fans connected only by a vertex. UV auditing covers UV0 only.
 - Batch runs synchronously and long renders can keep Blender busy. GPU rendering depends on the installed drivers. PropForge enables the non-CPU devices of its chosen backend for the duration of the render.

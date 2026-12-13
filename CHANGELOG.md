@@ -6,6 +6,7 @@
 - Add issue and pull request templates for reproducible feedback.
 - Add reporting, contribution and test guidance, and link it from the README.
 - Record the observed public v1.0.0 release in project status and roadmap.
+- Record Linux field radio verification on Debian 12 (x86_64, Blender 5.3.1): topology budget warning, original and shifted UV checks, and a 256 px CPU review render all match the Windows reference results.
 
 ## 1.0.0 — 2026-12-11
 
