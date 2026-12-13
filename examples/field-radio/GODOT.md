@@ -43,7 +43,7 @@ godot --headless --path <project> --import
 godot --headless --path <project> --script check_field_radio.gd
 ```
 
-[`check_field_radio.gd`](check_field_radio.gd) in this folder is the measurement script used for the results below. It instantiates the imported scene as-is, prints node transforms, the mesh AABB, and per-surface materials, triangle counts and AABBs, then exits 0 on PASS and 2 on FAIL.
+[`check_field_radio.gd`](check_field_radio.gd) in this folder is the measurement script used for the results below. It instantiates the imported scene as-is, prints node transforms, the mesh AABB, and per-surface materials, triangle counts and AABBs, then exits 0 on PASS and 2 on FAIL. It requires exactly one mesh, all nine expected material names with their per-material triangle counts (21,280 in total), the expected size and base pivot, and identity root and mesh transforms. An optional GLB path after `--` checks a variant of the sample instead of `res://FieldRadio.glb`.
 
 Defaults recorded on first import (generated `FieldRadio.glb.import`, `[params]` section, none edited before measuring):
 
@@ -91,6 +91,106 @@ Metallic and roughness match the GLB material factors exactly. Godot stores the 
 - **Manual corrections: none.** No import settings were changed and no transforms were edited before measuring. Everything above was read from the scene exactly as imported.
 
 One naming quirk, unrelated to geometry: the imported root node is named `__PropReview_Temporary__` (the name of the temporary scene PropForge exports from, stored in the GLB), with a single child `MeshInstance3D` named `FieldRadio_Export`. Rename the root in your own scene if you prefer; renaming does not affect transforms.
+
+## Checker self-test
+
+The checker was also run against two negative GLBs with the same Godot 4.8 headless setup: a scene with empty nodes and no mesh, and the sample with only the `Display` and `Tangerine` material names changed. The negative GLBs are temporary test variants, not part of the sample. Local project paths are omitted.
+
+Positive, field radio sample (`godot --headless --path <project> --script check_field_radio.gd`), exit code 0:
+
+```text
+CHECK glb_loads_as_packed_scene: PASS
+CHECK root_position_at_origin: PASS
+CHECK root_rotation_identity: PASS
+CHECK root_scale_identity: PASS
+CHECK size_matches_blender_reference: PASS
+CHECK pivot_at_base_min_y_is_zero: PASS
+CHECK mesh_position_at_origin: PASS
+CHECK mesh_rotation_identity: PASS
+CHECK mesh_scale_identity: PASS
+CHECK exactly_one_mesh: PASS
+CHECK material_count: PASS
+CHECK total_triangles: PASS
+CHECK material_Lagoon enamel_present: PASS
+CHECK triangles_Lagoon enamel: PASS
+CHECK material_Brass_present: PASS
+CHECK triangles_Brass: PASS
+CHECK material_Ivory_present: PASS
+CHECK triangles_Ivory: PASS
+CHECK material_Graphite_present: PASS
+CHECK triangles_Graphite: PASS
+CHECK material_Rubber_present: PASS
+CHECK triangles_Rubber: PASS
+CHECK material_Display_present: PASS
+CHECK triangles_Display: PASS
+CHECK material_Sea glass_present: PASS
+CHECK triangles_Sea glass: PASS
+CHECK material_Tangerine_present: PASS
+CHECK triangles_Tangerine: PASS
+CHECK material_Steel_present: PASS
+CHECK triangles_Steel: PASS
+CHECK tangerine_grip_reaches_top: PASS
+CHECK display_on_front_positive_z: PASS
+RESULT:PASS
+```
+
+Negative, scene without a mesh (`... --script check_field_radio.gd -- res://NoMesh.glb`), exit code 2:
+
+```text
+CHECK glb_loads_as_packed_scene: PASS
+CHECK root_position_at_origin: PASS
+CHECK root_rotation_identity: PASS
+CHECK root_scale_identity: PASS
+CHECK exactly_one_mesh: FAIL
+CHECK material_count: FAIL
+CHECK total_triangles: FAIL
+CHECK material_Lagoon enamel_present: FAIL
+CHECK material_Brass_present: FAIL
+CHECK material_Ivory_present: FAIL
+CHECK material_Graphite_present: FAIL
+CHECK material_Rubber_present: FAIL
+CHECK material_Display_present: FAIL
+CHECK material_Sea glass_present: FAIL
+CHECK material_Tangerine_present: FAIL
+CHECK material_Steel_present: FAIL
+RESULT:FAIL ["exactly_one_mesh", "material_count", "total_triangles", "material_Lagoon enamel_present", "material_Brass_present", "material_Ivory_present", "material_Graphite_present", "material_Rubber_present", "material_Display_present", "material_Sea glass_present", "material_Tangerine_present", "material_Steel_present"]
+```
+
+Negative, `Display` and `Tangerine` renamed (`... --script check_field_radio.gd -- res://RenamedMaterials.glb`), exit code 2:
+
+```text
+CHECK glb_loads_as_packed_scene: PASS
+CHECK root_position_at_origin: PASS
+CHECK root_rotation_identity: PASS
+CHECK root_scale_identity: PASS
+CHECK size_matches_blender_reference: PASS
+CHECK pivot_at_base_min_y_is_zero: PASS
+CHECK mesh_position_at_origin: PASS
+CHECK mesh_rotation_identity: PASS
+CHECK mesh_scale_identity: PASS
+CHECK exactly_one_mesh: PASS
+CHECK material_count: PASS
+CHECK total_triangles: PASS
+CHECK material_Lagoon enamel_present: PASS
+CHECK triangles_Lagoon enamel: PASS
+CHECK material_Brass_present: PASS
+CHECK triangles_Brass: PASS
+CHECK material_Ivory_present: PASS
+CHECK triangles_Ivory: PASS
+CHECK material_Graphite_present: PASS
+CHECK triangles_Graphite: PASS
+CHECK material_Rubber_present: PASS
+CHECK triangles_Rubber: PASS
+CHECK material_Display_present: FAIL
+CHECK material_Sea glass_present: PASS
+CHECK triangles_Sea glass: PASS
+CHECK material_Tangerine_present: FAIL
+CHECK material_Steel_present: PASS
+CHECK triangles_Steel: PASS
+RESULT:FAIL ["material_Display_present", "material_Tangerine_present"]
+```
+
+The `NODE`, `MESH_AABB` and `SURFACE` detail lines are omitted from the positive excerpt above; the full run prints them.
 
 ## Limits
 
