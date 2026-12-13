@@ -46,7 +46,8 @@ PRESETS = {
         # Selection alone still lets glTF switch scenes under the stage's view-layer override.
         dict(export_format='GLB', use_selection=True, use_active_scene=True,
              export_yup=True, export_apply=False),
-        ('Godot: drop the .glb into the project; it imports as a scene with a mesh.',)),
+        ('Godot: drop the .glb into the project; defaults import it as a scene at 1 unit = 1 metre, pivot at the base.',
+         'Front faces +Z in Godot. No scale or rotation correction was needed for the field radio (Godot 4.8, default import).')),
 }
 
 DEFAULT_PRESET = 'UNREAL'
