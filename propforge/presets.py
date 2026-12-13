@@ -43,7 +43,9 @@ PRESETS = {
         ('Unity: Model Importer scale factor 1; Convert Units ON.',)),
     'GODOT': ExportPreset(
         'GODOT', 'Godot', 'gltf', 'io_scene_gltf2', '.glb', 'Godot',
-        dict(export_format='GLB', use_selection=True, export_yup=True, export_apply=False),
+        # Selection alone still lets glTF switch scenes under the stage's view-layer override.
+        dict(export_format='GLB', use_selection=True, use_active_scene=True,
+             export_yup=True, export_apply=False),
         ('Godot: drop the .glb into the project; it imports as a scene with a mesh.',)),
 }
 

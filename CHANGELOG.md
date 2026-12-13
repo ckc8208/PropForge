@@ -1,7 +1,10 @@
 # Changelog
 
-## Unreleased — contributor guidance
+## 1.0.1 — 2026-12-13
 
+- Limit Godot GLB exports to the temporary scene to prevent a Blender crash when the source scene contains other objects.
+- Test mirrored UV winding with a shared diagonal on complete and clipped tiles ([#4](https://github.com/ckc8208/PropForge/pull/4)).
+- Verify upgrade from v1.0.0 and v0.2.0 with saved settings, legacy FBX export and Godot GLB export.
 - Add an original field radio sample, six reference renders, reports and a walkthrough for topology, UV checks and GLB export.
 - Add issue and pull request templates for reproducible feedback.
 - Add reporting, contribution and test guidance, and link it from the README.
