@@ -47,8 +47,8 @@ The scripting operators are `bpy.ops.propforge.render`, `uv_check`, `topology_ch
 
 ## Tested scope and limits
 
-- Windows with Blender 5.3.0 and 5.3.1 was used for validation. Other platforms and Blender versions remain unverified.
-- All three presets were round-tripped through Blender's importers. The field radio GLB was also checked in Godot 4.8 headless on Windows. See the [numeric import checks and limitations](DEVELOPMENT_REPORT.md). Native Unreal and Unity imports remain unverified. The tools target static meshes. Realize Geometry Nodes instances before review or export.
+- Windows with Blender 5.3.0 and 5.3.1 was used for validation. Other platforms and Blender versions remain unverified beyond the scoped Godot checks below.
+- All three presets were round-tripped through Blender's importers. The field radio GLB was also checked in Godot 4.8 headless on Windows, and on Linux with default import settings (dimensions, pivot, facing and materials matched; see the [field radio Godot check](examples/field-radio/GODOT.md) and the [numeric import checks and limitations](DEVELOPMENT_REPORT.md)). Native Unreal and Unity imports remain unverified, as do other Godot versions and platforms. The tools target static meshes. Realize Geometry Nodes instances before review or export.
 - **Using v1.0.0?** Update to v1.0.1 before exporting GLB files from scenes with multiple objects. The patch fixes a Blender crash by limiting the exporter to PropForge’s temporary scene.
 - Topology checks do not weld or select geometry, detect self-intersections, or detect non-manifold fans connected only by a vertex. UV auditing covers UV0 only.
 - Batch runs synchronously and long renders can keep Blender busy. GPU rendering depends on the installed drivers. PropForge enables the non-CPU devices of its chosen backend for the duration of the render.
