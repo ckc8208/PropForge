@@ -43,7 +43,7 @@ godot --headless --path <project> --import
 godot --headless --path <project> --script check_field_radio.gd
 ```
 
-[`check_field_radio.gd`](check_field_radio.gd) in this folder is the measurement script used for the results below. It instantiates the imported scene as-is, prints node transforms, the mesh AABB, and per-surface materials, triangle counts and AABBs, then exits 0 on PASS and 2 on FAIL. It requires exactly one mesh, all nine expected material names with their per-material triangle counts (21,280 in total), the expected size and base pivot, and identity root and mesh transforms. An optional GLB path after `--` checks a variant of the sample instead of `res://FieldRadio.glb`.
+[`check_field_radio.gd`](check_field_radio.gd) in this folder is the measurement script used for the results below. It instantiates the imported scene as-is, prints node transforms, the mesh AABB, and per-surface materials, triangle counts and AABBs, then exits 0 on PASS and 2 on FAIL. It requires exactly one mesh, all nine expected material names with their per-material triangle counts (21,280 in total), the expected size, global minimum corner and base pivot, and identity root and mesh transforms. The global minimum corner catches an offset applied by a parent: the mesh's local transform and overall size stay unchanged while the whole model moves. An optional GLB path after `--` checks a variant of the sample instead of `res://FieldRadio.glb`.
 
 Defaults recorded on first import (generated `FieldRadio.glb.import`, `[params]` section, none edited before measuring):
 
@@ -94,7 +94,7 @@ One naming quirk, unrelated to geometry: the imported root node is named `__Prop
 
 ## Checker self-test
 
-The checker was also run against two negative GLBs with the same Godot 4.8 headless setup: a scene with empty nodes and no mesh, and the sample with only the `Display` and `Tangerine` material names changed. The negative GLBs are temporary test variants, not part of the sample. Local project paths are omitted.
+The checker was also run against three negative GLBs with the same Godot 4.8 headless setup: a scene with empty nodes and no mesh, the sample with only the `Display` and `Tangerine` material names changed, and the sample with an inserted parent translated 0.10 m along X. The negative GLBs are temporary test variants, not part of the sample. Local project paths are omitted. All four transcripts below were re-run on 2026-12-13 on Debian GNU/Linux 12 x86_64: Blender 5.3.1 (`6dba84d904e6`) exported the sample through the PropForge Godot preset, and Godot 4.8.stable.official.6b1d9928d imported it headlessly with default settings.
 
 Positive, field radio sample (`godot --headless --path <project> --script check_field_radio.gd`), exit code 0:
 
@@ -104,6 +104,7 @@ CHECK root_position_at_origin: PASS
 CHECK root_rotation_identity: PASS
 CHECK root_scale_identity: PASS
 CHECK size_matches_blender_reference: PASS
+CHECK global_min_matches_reference: PASS
 CHECK pivot_at_base_min_y_is_zero: PASS
 CHECK mesh_position_at_origin: PASS
 CHECK mesh_rotation_identity: PASS
@@ -164,6 +165,7 @@ CHECK root_position_at_origin: PASS
 CHECK root_rotation_identity: PASS
 CHECK root_scale_identity: PASS
 CHECK size_matches_blender_reference: PASS
+CHECK global_min_matches_reference: PASS
 CHECK pivot_at_base_min_y_is_zero: PASS
 CHECK mesh_position_at_origin: PASS
 CHECK mesh_rotation_identity: PASS
@@ -189,6 +191,47 @@ CHECK material_Steel_present: PASS
 CHECK triangles_Steel: PASS
 RESULT:FAIL ["material_Display_present", "material_Tangerine_present"]
 ```
+
+Negative, parent inserted between the root and the mesh and translated 0.10 m along X (`... --script check_field_radio.gd -- res://TranslatedParent.glb`), exit code 2:
+
+```text
+CHECK glb_loads_as_packed_scene: PASS
+CHECK root_position_at_origin: PASS
+CHECK root_rotation_identity: PASS
+CHECK root_scale_identity: PASS
+CHECK size_matches_blender_reference: PASS
+CHECK global_min_matches_reference: FAIL
+CHECK pivot_at_base_min_y_is_zero: PASS
+CHECK mesh_position_at_origin: PASS
+CHECK mesh_rotation_identity: PASS
+CHECK mesh_scale_identity: PASS
+CHECK exactly_one_mesh: PASS
+CHECK material_count: PASS
+CHECK total_triangles: PASS
+CHECK material_Lagoon enamel_present: PASS
+CHECK triangles_Lagoon enamel: PASS
+CHECK material_Brass_present: PASS
+CHECK triangles_Brass: PASS
+CHECK material_Ivory_present: PASS
+CHECK triangles_Ivory: PASS
+CHECK material_Graphite_present: PASS
+CHECK triangles_Graphite: PASS
+CHECK material_Rubber_present: PASS
+CHECK triangles_Rubber: PASS
+CHECK material_Display_present: PASS
+CHECK triangles_Display: PASS
+CHECK material_Sea glass_present: PASS
+CHECK triangles_Sea glass: PASS
+CHECK material_Tangerine_present: PASS
+CHECK triangles_Tangerine: PASS
+CHECK material_Steel_present: PASS
+CHECK triangles_Steel: PASS
+CHECK tangerine_grip_reaches_top: PASS
+CHECK display_on_front_positive_z: PASS
+RESULT:FAIL ["global_min_matches_reference"]
+```
+
+The parent moves the mesh's global minimum X from -18.125 cm to -8.125 cm while the mesh's local transform and the overall size stay unchanged, so only the global-minimum check catches it.
 
 The `NODE`, `MESH_AABB` and `SURFACE` detail lines are omitted from the positive excerpt above; the full run prints them.
 
