@@ -34,6 +34,10 @@ Look beside the saved file in `review/FieldRadio/` for all six images, [info.txt
 
 Choose **Export → Engine → Godot**, then **Export**. Find `export/Godot/FieldRadio.glb` beside the saved file. The mesh has its origin at the base and faces Blender −Y. Its world bounds in Blender are approximately **36.25 cm wide × 16.145 cm deep × 29.915 cm high**. The front has the dial and grille. The orange grip is on top.
 
-In a headless Godot 4.8 import on Windows, the radio measured 36.25 × 29.915 × 16.145 cm in X/Y/Z order, with its base at Y = 0 and its display facing +Z. The imported mesh retained nine materials and 21,280 triangles. On Linux, a default Godot 4.8 import matched the Blender reference in size, base pivot, top handle, front facing and nine materials with no manual corrections. See the [Godot import check](GODOT.md) for the repeatable steps, recorded import settings and limits. If you try an import on another engine, version or platform, please [check existing issues](https://github.com/ckc8208/PropForge/issues) and share the versions, settings and measurements. Describe how the asset appears before making any manual adjustments.
+In a headless Godot 4.8 import on Windows, the radio measured 36.25 × 29.915 × 16.145 cm in X/Y/Z order, with its base at Y = 0 and its display facing +Z. The imported mesh retained nine materials and 21,280 triangles. A contributor reported that a default Godot 4.8 import on Debian 12 matched the Blender reference in size, base pivot, top handle, front facing and nine materials with no manual corrections. See the [Godot import check](GODOT.md) for the repeatable steps, recorded import settings and limits. If you try an import on another engine, version or platform, please [check existing issues](https://github.com/ckc8208/PropForge/issues) and share the versions, settings and measurements. Describe how the asset appears before making any manual adjustments.
+
+## Share a result
+
+[Choose a platform or engine check](../../CONTRIBUTING.md#try-one-check-and-share-the-result) and paste your measurements into the matching issue. If the results differ, include the original settings and what changed after any adjustment. You can use the radio for the whole report.
 
 The original sample mesh and reference outputs are provided under [GPL-3.0-or-later](../../LICENSE).

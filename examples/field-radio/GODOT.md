@@ -1,31 +1,27 @@
-# Field radio in Godot: import check
+# Check the field radio in Godot
 
-This records a native Godot import of the GLB produced by the [field radio walkthrough](README.md) step 4, with the PropForge **Godot** preset. It complements the earlier Blender re-import checks: the measurements below were taken inside Godot, not in Blender.
+Use the [field radio walkthrough](README.md) to export a copy of the sample. In a default Godot 4.8 import, look for the orange grip at the top, the display facing +Z and a base pivot at Y = 0. PropForge preserves each model’s own pivot. These landmarks belong to this radio.
 
-## Versions tested
+| Source | Environment | What was measured |
+| --- | --- | --- |
+| [Contributor report #6](https://github.com/ckc8208/PropForge/pull/6) | Debian 12 x86_64, Blender 5.3.1, PropForge v1.0.0 source at `b01b120`, Godot 4.8 headless | Default settings, transforms, dimensions and materials below |
+| [Maintainer check](../../DEVELOPMENT_REPORT.md) | Windows, Blender 5.3.1, PropForge v1.0.1 ZIP contents, Godot 4.8 headless | Reference GLB and seven altered copies |
 
-| Component | Version |
-| --- | --- |
-| PropForge | v1.0.0 extension code from this repository (sample and code at commit `b01b120`, before this documentation change) |
-| Blender | 5.3.1 (build `6dba84d904e6`), Linux x86_64 |
-| Godot | 4.8.stable.official.6b1d9928d, Linux x86_64, headless mode |
-| Operating system | Debian GNU/Linux 12 (bookworm), x86_64 |
-
-Other Godot versions and platforms were not tested. See [Limits](#limits) below.
+Both used Blender build `6dba84d904e6` and Godot `6b1d9928d`. The Linux results are contributor-reported. Use [v1.0.1](https://github.com/ckc8208/PropForge/releases/tag/v1.0.1) or newer for new exports.
 
 ## Export the GLB from Blender
 
-1. Copy `FieldRadio.blend` into a writable folder of your own (the `export/` folder next to a `.blend` file is generated output and is gitignored in this repository).
+1. Copy `FieldRadio.blend` into a writable folder of your own.
 2. Open the copy in Blender, select **FieldRadio** in Object Mode, and press `N` to open the PropForge sidebar if it is hidden.
 3. Set **Export > Engine** to **Godot** and click **Export**. The file is written to `export/Godot/FieldRadio.glb` beside the saved `.blend` file.
 
-The GLB measured for this check (1,345,284 bytes) was produced by Blender's bundled exporter (`Khronos glTF Blender I/O v5.3.43`, glTF 2.0) through the PropForge Godot preset (`export_yup=True`). Before importing it into Godot, its structure was read directly: 1 mesh with 9 primitives, 9 materials, 21,280 triangles, and no textures or images (the sample uses flat material colors only).
+The GLB in the Debian report (1,345,284 bytes) was produced by Blender's bundled exporter (`Khronos glTF Blender I/O v5.3.43`, glTF 2.0) through the PropForge Godot preset (`export_yup=True`). Before importing it into Godot, its structure was read directly: 1 mesh with 9 primitives, 9 materials, 21,280 triangles, and no textures or images (the sample uses flat material colors only).
 
 ## Import into Godot with default settings
 
 In the editor, create a new project, copy `FieldRadio.glb` into the project folder, and wait for the import to finish. The file imports as a `PackedScene`; instance it (or drag it into the scene) to see the radio. Leave the Import dock at its defaults for the first import.
 
-For a headless repeat, a minimal `project.godot` plus the GLB is enough:
+For a headless check, copy [check_field_radio.gd](check_field_radio.gd) and `FieldRadio.glb` into a new folder. Save the following as `project.godot` in the same folder.
 
 ```ini
 ; Engine configuration file.
@@ -36,11 +32,11 @@ config/name="FieldRadioGodotCheck"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 ```
 
-Then run:
+Open a terminal in that folder and run these commands with the Godot executable on your path. On Windows use the console executable.
 
 ```text
-godot --headless --path <project> --import
-godot --headless --path <project> --script check_field_radio.gd
+godot --headless --path . --import
+godot --headless --path . --script res://check_field_radio.gd
 ```
 
 [`check_field_radio.gd`](check_field_radio.gd) in this folder is the measurement script used for the results below. It instantiates the imported scene as-is, prints node transforms, the mesh AABB, and per-surface materials, triangle counts and AABBs, then exits 0 on PASS and 2 on FAIL. It requires exactly one mesh, all nine expected material names with their per-material triangle counts (21,280 in total), the expected size and base pivot, and identity root and mesh transforms. An optional GLB path after `--` checks a variant of the sample instead of `res://FieldRadio.glb`.
@@ -92,111 +88,27 @@ Metallic and roughness match the GLB material factors exactly. Godot stores the 
 
 One naming quirk, unrelated to geometry: the imported root node is named `__PropReview_Temporary__` (the name of the temporary scene PropForge exports from, stored in the GLB), with a single child `MeshInstance3D` named `FieldRadio_Export`. Rename the root in your own scene if you prefer; renaming does not affect transforms.
 
-## Checker self-test
+## Check the checker
 
-The checker was also run against two negative GLBs with the same Godot 4.8 headless setup: a scene with empty nodes and no mesh, and the sample with only the `Display` and `Tangerine` material names changed. The negative GLBs are temporary test variants, not part of the sample. Local project paths are omitted.
+With Python 3 and Godot 4.8, run this from the repository root. Supply the path to an unmodified export from the walkthrough.
 
-Positive, field radio sample (`godot --headless --path <project> --script check_field_radio.gd`), exit code 0:
-
-```text
-CHECK glb_loads_as_packed_scene: PASS
-CHECK root_position_at_origin: PASS
-CHECK root_rotation_identity: PASS
-CHECK root_scale_identity: PASS
-CHECK size_matches_blender_reference: PASS
-CHECK pivot_at_base_min_y_is_zero: PASS
-CHECK mesh_position_at_origin: PASS
-CHECK mesh_rotation_identity: PASS
-CHECK mesh_scale_identity: PASS
-CHECK exactly_one_mesh: PASS
-CHECK material_count: PASS
-CHECK total_triangles: PASS
-CHECK material_Lagoon enamel_present: PASS
-CHECK triangles_Lagoon enamel: PASS
-CHECK material_Brass_present: PASS
-CHECK triangles_Brass: PASS
-CHECK material_Ivory_present: PASS
-CHECK triangles_Ivory: PASS
-CHECK material_Graphite_present: PASS
-CHECK triangles_Graphite: PASS
-CHECK material_Rubber_present: PASS
-CHECK triangles_Rubber: PASS
-CHECK material_Display_present: PASS
-CHECK triangles_Display: PASS
-CHECK material_Sea glass_present: PASS
-CHECK triangles_Sea glass: PASS
-CHECK material_Tangerine_present: PASS
-CHECK triangles_Tangerine: PASS
-CHECK material_Steel_present: PASS
-CHECK triangles_Steel: PASS
-CHECK tangerine_grip_reaches_top: PASS
-CHECK display_on_front_positive_z: PASS
-RESULT:PASS
+```sh
+python tests/check_radio_import.py "path/to/export/Godot/FieldRadio.glb" --godot godot
 ```
 
-Negative, scene without a mesh (`... --script check_field_radio.gd -- res://NoMesh.glb`), exit code 2:
+The [test](../../tests/check_radio_import.py) copies the export into a temporary Godot project. It checks the original and seven synthetic variants. It expects exit code 0 for the original and 2 for every variant, with a specific failed check in each case.
 
-```text
-CHECK glb_loads_as_packed_scene: PASS
-CHECK root_position_at_origin: PASS
-CHECK root_rotation_identity: PASS
-CHECK root_scale_identity: PASS
-CHECK exactly_one_mesh: FAIL
-CHECK material_count: FAIL
-CHECK total_triangles: FAIL
-CHECK material_Lagoon enamel_present: FAIL
-CHECK material_Brass_present: FAIL
-CHECK material_Ivory_present: FAIL
-CHECK material_Graphite_present: FAIL
-CHECK material_Rubber_present: FAIL
-CHECK material_Display_present: FAIL
-CHECK material_Sea glass_present: FAIL
-CHECK material_Tangerine_present: FAIL
-CHECK material_Steel_present: FAIL
-RESULT:FAIL ["exactly_one_mesh", "material_count", "total_triangles", "material_Lagoon enamel_present", "material_Brass_present", "material_Ivory_present", "material_Graphite_present", "material_Rubber_present", "material_Display_present", "material_Sea glass_present", "material_Tangerine_present", "material_Steel_present"]
-```
-
-Negative, `Display` and `Tangerine` renamed (`... --script check_field_radio.gd -- res://RenamedMaterials.glb`), exit code 2:
-
-```text
-CHECK glb_loads_as_packed_scene: PASS
-CHECK root_position_at_origin: PASS
-CHECK root_rotation_identity: PASS
-CHECK root_scale_identity: PASS
-CHECK size_matches_blender_reference: PASS
-CHECK pivot_at_base_min_y_is_zero: PASS
-CHECK mesh_position_at_origin: PASS
-CHECK mesh_rotation_identity: PASS
-CHECK mesh_scale_identity: PASS
-CHECK exactly_one_mesh: PASS
-CHECK material_count: PASS
-CHECK total_triangles: PASS
-CHECK material_Lagoon enamel_present: PASS
-CHECK triangles_Lagoon enamel: PASS
-CHECK material_Brass_present: PASS
-CHECK triangles_Brass: PASS
-CHECK material_Ivory_present: PASS
-CHECK triangles_Ivory: PASS
-CHECK material_Graphite_present: PASS
-CHECK triangles_Graphite: PASS
-CHECK material_Rubber_present: PASS
-CHECK triangles_Rubber: PASS
-CHECK material_Display_present: FAIL
-CHECK material_Sea glass_present: PASS
-CHECK triangles_Sea glass: PASS
-CHECK material_Tangerine_present: FAIL
-CHECK material_Steel_present: PASS
-CHECK triangles_Steel: PASS
-RESULT:FAIL ["material_Display_present", "material_Tangerine_present"]
-```
-
-The `NODE`, `MESH_AABB` and `SURFACE` detail lines are omitted from the positive excerpt above; the full run prints them.
+| Variant | What the checker catches |
+| --- | --- |
+| Empty scene or duplicate mesh | The sample needs exactly one mesh. |
+| Renamed Display and Tangerine | The two materials used to check orientation must be present. |
+| Mesh moved 10 cm along X | Its local origin moved. |
+| Mesh turned 180° around Y | The display faces away from +Z. |
+| One triangle removed | The count differs from 21,280. |
+| Parent moved 10 cm along X | The global minimum corner moved even though the local mesh transform and overall size stayed the same. |
 
 ## Limits
 
-- This was a headless numeric check on Linux: node transforms, AABBs, triangle counts and material values were measured by script. No editor screenshot or visual orbit inspection was captured, and the Godot editor GUI on Windows or macOS was not exercised.
-- Blender ran in background mode with the extension loaded from this repository's source, not from an installed ZIP. The export call was the same PropForge Godot preset operator used by the sidebar.
-- The sample has no textures, so Godot texture import settings were not exercised.
-- Only the default import above was tested. Extracting materials, generating a mesh library, or changing root scale are untested variations.
+These are numeric checks of one untextured sample at default settings. The checker prints material values for comparison and verifies names and triangle counts. It does not verify visual appearance, texture handling or every material property. The Windows and Linux results came from headless runs. Other engine versions, platforms and custom import settings remain open for testing.
 
-Found a difference on your system? Please report the Godot and Blender versions, the import settings (the generated `.glb.import` file is enough), and the measured AABB, following [CONTRIBUTING.md](../../CONTRIBUTING.md).
+[Share a result](../../CONTRIBUTING.md#try-one-check-and-share-the-result) with versions, settings and the measured bounds before any corrections.

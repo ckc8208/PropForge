@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Add a [Godot sample checker and measurements](examples/field-radio/GODOT.md) from [flaviomartil’s #6](https://github.com/ckc8208/PropForge/pull/6) with regression checks for missing meshes, changed materials, triangle counts and transforms.
+- Link platform and engine checks to the relevant issues with a [short report template](CONTRIBUTING.md#try-one-check-and-share-the-result).
+
 ## 1.0.1 — 2026-12-13
 
 - Limit Godot GLB exports to the temporary scene to prevent a Blender crash when the source scene contains other objects.
@@ -9,8 +14,6 @@
 - Add issue and pull request templates for reproducible feedback.
 - Add reporting, contribution and test guidance, and link it from the README.
 - Record the observed public v1.0.0 release in project status and roadmap.
-- Verify the field radio Godot GLB in Godot 4.8 on Linux with default import settings and document the measured dimensions, pivot, facing, materials and repeatable headless check.
-- Harden the field radio Godot checker to require one mesh, the expected materials and 21,280 triangles, and separate root and mesh transform checks, with positive and negative results documented.
 
 ## 1.0.0 — 2026-12-11
 

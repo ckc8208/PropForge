@@ -10,6 +10,7 @@ extends SceneTree
 
 const DEFAULT_GLB := "res://FieldRadio.glb"
 const EXPECTED_SIZE_M := Vector3(0.3625, 0.29915, 0.16145)  # X width, Y height, Z depth
+const EXPECTED_MIN_M := Vector3(-0.18125, 0.0, -0.06725)
 const EXPECTED_TRIANGLES := 21280
 const TOL_M := 0.0015
 const TOL_ROT := 0.001  # radians
@@ -73,6 +74,8 @@ func walk(node: Node, depth: int) -> void:
 			fmt(global_aabb.position * 100.0),
 			fmt((global_aabb.position + global_aabb.size) * 100.0)])
 		check("size_matches_blender_reference", global_aabb.size.distance_to(EXPECTED_SIZE_M) <= TOL_M)
+		# A parent can move the mesh without changing its local transform or size.
+		check("global_min_matches_reference", global_aabb.position.distance_to(EXPECTED_MIN_M) <= TOL_M)
 		check("pivot_at_base_min_y_is_zero", absf(global_aabb.position.y) <= TOL_M)
 		transform_ok("mesh", mi)
 		for s in mi.mesh.get_surface_count():

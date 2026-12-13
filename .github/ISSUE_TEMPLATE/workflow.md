@@ -15,4 +15,6 @@ List the steps, preset and settings. For engine imports include the engine versi
 
 For the field radio, compare the dimensions, orientation, pivot and materials against the walkthrough. Include any manual adjustments separately. Remove private paths and share only material you can publish.
 
-## What would improve this workflow?
+## How does this fit into your work?
+
+Was this a sample check, a one-off export or part of a recurring project? Which step helped, where did you need a workaround, and what could improve? A public project link is optional. Keep private work confidential.
