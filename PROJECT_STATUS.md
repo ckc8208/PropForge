@@ -4,7 +4,7 @@
 
 The [v1.0.1 patch](RELEASE_NOTES_v1.0.1.md) fixes a crash during GLB export with other objects in the source scene. See the [verification report](DEVELOPMENT_REPORT.md) for the Windows checks and the [Blender Extensions queue](https://extensions.blender.org/approval-queue/propforge/) for moderation status.
 
-GitHub main merged the UV tests in [#4](https://github.com/ckc8208/PropForge/pull/4). The overlapping #7 was closed. Linux evidence and Godot checker revisions are pending on #5 and #6.
+GitHub main merged the UV tests in [#4](https://github.com/ckc8208/PropForge/pull/4). The overlapping #7 was closed. The [Debian workflow report](https://github.com/ckc8208/PropForge/pull/5) still needs reproduction evidence. The [Godot checker](examples/field-radio/GODOT.md) from [#6](https://github.com/ckc8208/PropForge/pull/6) now has a Windows regression test for the original and seven altered copies. It runs separately from the extension.
 
 ## Public release and contributor readiness — 2026-12-12
 

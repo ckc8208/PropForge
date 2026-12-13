@@ -1,5 +1,23 @@
 # PropForge verification
 
+## Field radio contributor review — 2026-12-13
+
+### Godot 4.8 on Windows
+
+[PR #6](https://github.com/ckc8208/PropForge/pull/6) by flaviomartil supplied the headless checker and [Debian measurements](examples/field-radio/GODOT.md). At `5c4dd25`, the checker correctly accepted the v1.0.1 radio and rejected six variants including the two original false passes. It also accepted a parent translated 10 cm along X. The mesh’s local transform stayed unchanged while its global minimum X moved from −18.125 to −8.125 cm. The updated checker now compares the full global minimum corner to the reference within 1.5 mm. The generic Godot preset wording matches v1.0.1 because the pivot and facing depend on the input.
+
+Test input was the unmodified GLB from the Windows Blender 5.3.1 v1.0.1 check below (SHA-256 `c882332d3b0d7f833cdd4c39067111413fe30e5e47d67ed542e756291655916d`). With Godot 4.8 stable `6b1d9928d`, `python tests/check_radio_import.py tests/_output/godot-pr6/FieldRadio.glb --godot Godot_v4.8-stable_win64_console.exe` passed **8 of 8 cases**, zero skips. Supply the path to the console binary if needed. The reference exited 0. The empty scene, renamed materials, translated mesh, turned mesh, duplicate mesh, shortened index buffer and translated parent each exited 2 with the expected failed check. See `tests/_output/godot-pr6/regressions.log` and the earlier `Intermediate.log` in the same folder. These are numeric checks. No interactive editor, Linux, macOS, Unity or Unreal tests ran here.
+
+### Blender verification in the isolated branch
+
+Windows, Blender 5.3.1 build `6dba84d904e6`, local changes over `5c4dd25`. Run `./tools/release_candidate.ps1 -RequireGpu` from the checkout root. The first attempt passed 14 gate and 32 baseline tests. Of 203 extension tests, 202 passed and the frame metadata test errored. No skips. Blender treated braces in the sandbox temporary path as template expressions. See `tests/_output/release-gate/run-jo79bow3/extension.log`.
+
+With process-local `TEMP`, `TMP` and `TMPDIR` pointing to an existing `tests/_output/gate-temp` directory under the checkout (absolute path), the same command passed **249 tests** (14 gate, 32 baseline, 203 extension), zero failures, errors or skips. See `tests/_output/release-gate/run-ci43__90/result.json` and `installed-evidence.json`. Validation, build, isolated install, restart, OptiX rendering and export checks passed. The local ZIP has different timestamps from the public ZIP. All 18 member names and file contents matched. This was a verification build only. The public package and its checksum remain unchanged.
+
+### Contributor evidence
+
+The author reported Blender 5.3.1 on Debian 12 x86_64 using v1.0.0 source, followed by a default headless Godot 4.8 import. See the [submitted results](https://github.com/ckc8208/PropForge/pull/6/files) for the original environment and the [sample guide](examples/field-radio/GODOT.md) for the settings. The separate Linux installation and suite claims in [#5](https://github.com/ckc8208/PropForge/pull/5) still need reproduction evidence.
+
 ## v1.0.1 release verification — 2026-12-13
 
 On Windows with Blender 5.3.1 (build `6dba84d904e6`), the clean candidate at `3e3f5ec` passed `./tools/release_candidate.ps1 -RequireGpu`. All 249 tests passed (14 gate, 32 baseline, 203 extension) with zero failures, errors or skips. Blender validated the source, built the ZIP, and verified a fresh offline install, restart, registration, six OptiX renders, all three exports and disable/re-enable. The ZIP SHA-256 is `97e86cc72a3078825b6e9a4424c98a978376ceb93e5c167c52300edc5fdda03b`. The subsequent release record changes only documentation.

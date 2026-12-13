@@ -3,7 +3,7 @@
 ## Export follow-up — 2026-12-13
 
 - The v1.0.1 patch limits Godot exports to the temporary scene. Check additional multi-object workflows on macOS and Linux.
-- Follow up on Linux evidence and the Godot checker's missing-mesh and missing-material cases. Collect native [Unity](https://github.com/ckc8208/PropForge/issues/8) and [Unreal Engine](https://github.com/ckc8208/PropForge/issues/9) results.
+- Follow up on the Linux workflow evidence in [#5](https://github.com/ckc8208/PropForge/pull/5) and compare the headless radio measurements with the Godot editor. Collect native [Unity](https://github.com/ckc8208/PropForge/issues/8) and [Unreal Engine](https://github.com/ckc8208/PropForge/issues/9) results.
 
 ## Contributor readiness — 2026-12-12
 
@@ -25,7 +25,7 @@ The v1.0.0 release includes readiness, UV, export, render, usability, performanc
 ## After publication
 
 - Collect reproducible bug reports and workflow feedback from game developers and environment artists. Prioritize fixes that improve repeated production use.
-- Check representative exported assets in native Unreal, Unity and Godot projects. Document engine import settings from those checks.
+- Check representative exported assets in native Unreal and Unity projects. Compare [Godot 4.8 measurements](examples/field-radio/GODOT.md) from Windows and the contributor’s Debian report with other versions and platforms.
 - Broaden platform and Blender-version coverage as test environments become available.
 - Measure time and memory on real large props and scenes. Use those results to guide batch progress, cancellation and performance work.
 

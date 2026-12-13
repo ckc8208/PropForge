@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Add a [Godot sample checker and measurements](examples/field-radio/GODOT.md) from [flaviomartil’s #6](https://github.com/ckc8208/PropForge/pull/6) with regression checks for missing meshes, changed materials, triangle counts and transforms.
+- Link platform and engine checks to the relevant issues with a [short report template](CONTRIBUTING.md#try-one-check-and-share-the-result).
+
 ## 1.0.1 — 2026-12-13
 
 - Limit Godot GLB exports to the temporary scene to prevent a Blender crash when the source scene contains other objects.
