@@ -1,6 +1,6 @@
 # Field radio walkthrough
 
-[Download FieldRadio.blend](https://github.com/ckc8208/PropForge/raw/refs/heads/main/examples/field-radio/FieldRadio.blend) · [Get PropForge v1.0.0](https://github.com/ckc8208/PropForge/releases/tag/v1.0.0) · [Installation steps](../../README.md#install)
+[Download FieldRadio.blend](https://github.com/ckc8208/PropForge/raw/refs/heads/main/examples/field-radio/FieldRadio.blend) · [Get PropForge v1.0.1](https://github.com/ckc8208/PropForge/releases/tag/v1.0.1) · [Installation steps](../../README.md#install)
 
 Save your current work first. Put the sample in its own writable folder and open it in Blender 5.3 or newer. It contains a single static mesh, nine materials and one UV map. It needs no external textures or scripts. If the sidebar is hidden, press `N` in the 3D Viewport and choose **PropForge**. Select **FieldRadio** in Object Mode.
 
@@ -34,6 +34,6 @@ Look beside the saved file in `review/FieldRadio/` for all six images, [info.txt
 
 Choose **Export → Engine → Godot**, then **Export**. Find `export/Godot/FieldRadio.glb` beside the saved file. The mesh has its origin at the base and faces Blender −Y. Its world bounds in Blender are approximately **36.25 cm wide × 16.145 cm deep × 29.915 cm high**. The front has the dial and grille. The orange grip is on top.
 
-The GLB has also been imported into Godot 4.8 on Linux with default import settings: the measured size, base pivot, top handle, front facing and nine materials matched the Blender reference with no manual corrections. See the [Godot import check](GODOT.md) for the repeatable steps, recorded import settings and limits. If you try an import on another engine, version or platform, please [check existing issues](https://github.com/ckc8208/PropForge/issues) and share the versions, settings and measurements. Describe how the asset appears before making any manual adjustments.
+In a headless Godot 4.8 import on Windows, the radio measured 36.25 × 29.915 × 16.145 cm in X/Y/Z order, with its base at Y = 0 and its display facing +Z. The imported mesh retained nine materials and 21,280 triangles. On Linux, a default Godot 4.8 import matched the Blender reference in size, base pivot, top handle, front facing and nine materials with no manual corrections. See the [Godot import check](GODOT.md) for the repeatable steps, recorded import settings and limits. If you try an import on another engine, version or platform, please [check existing issues](https://github.com/ckc8208/PropForge/issues) and share the versions, settings and measurements. Describe how the asset appears before making any manual adjustments.
 
 The original sample mesh and reference outputs are provided under [GPL-3.0-or-later](../../LICENSE).

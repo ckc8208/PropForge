@@ -1,5 +1,7 @@
 """v0.2.0: Unreal / Unity / Godot export presets."""
+import json
 import os
+import struct
 import unittest
 
 import bpy
@@ -44,6 +46,7 @@ class PresetDataTests(unittest.TestCase):
         self.assertEqual((preset.operator, preset.extension), ("gltf", ".glb"))
         self.assertEqual(preset.args["export_format"], "GLB")
         self.assertTrue(preset.args["use_selection"] and preset.args["export_yup"])
+        self.assertTrue(preset.args["use_active_scene"])
         self.assertFalse(preset.args["export_apply"])  # modifiers are already evaluated
 
     def test_output_paths(self):
@@ -133,6 +136,28 @@ class SceneAndOperatorTests(unittest.TestCase):
     @unittest.skipIf(flag("PROPFORGE_SKIP_SLOW"), "PROPFORGE_SKIP_SLOW set")
     def test_godot_preset_exports_glb(self):
         self.assert_exported("GODOT", "Godot/TestCube.glb", b"glTF")
+
+    @unittest.skipIf(flag("PROPFORGE_SKIP_SLOW"), "PROPFORGE_SKIP_SLOW set")
+    def test_godot_exports_only_staged_mesh_with_another_object_in_source_scene(self):
+        scene, layer = bpy.context.scene, bpy.context.view_layer
+        target = C.add_cube("Target")
+        target.location = (2, 3, 4)
+        folder = C.save_blend("preset_godot_extra_object")
+        scene.propforge_export_preset = "GODOT"
+        self.assertEqual(bpy.ops.propforge.export_preset(), {"FINISHED"})
+        data = (folder / "export/Godot/Target.glb").read_bytes()
+        size, kind = struct.unpack_from("<I4s", data, 12)
+        self.assertEqual(kind, b"JSON")
+        doc = json.loads(data[20:20 + size])
+        self.assertEqual(len(doc["scenes"]), 1)
+        self.assertEqual(len(doc["meshes"]), 1)
+        self.assertEqual([node["name"] for node in doc["nodes"]], ["Target_Export"])
+        self.assertEqual((bpy.context.scene, bpy.context.view_layer), (scene, layer))
+        self.assertEqual(bpy.context.active_object, target)
+        self.assertEqual(bpy.context.selected_objects, [target])
+        self.assertEqual(tuple(target.location), (2, 3, 4))
+        self.assertEqual(set(scene.objects), {self.obj, target})
+        self.assertEqual(len(bpy.data.scenes), 1)
 
     @unittest.skipIf(flag("PROPFORGE_SKIP_SLOW"), "PROPFORGE_SKIP_SLOW set")
     def test_legacy_export_operator_still_writes_unreal_fbx(self):

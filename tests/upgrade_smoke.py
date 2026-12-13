@@ -16,7 +16,7 @@ SETTINGS = {
     'propforge_density_tolerance': 17.5,
     'propforge_last_uv': 'Saved UV report\nPreserve this value',
     'propforge_last_uv_object': 'UpgradeAsset',
-    'propforge_last_action': 'Saved with version 0.2.0',
+    'propforge_last_action': 'Saved before upgrade',
     'propforge_render_device': 'GPU',
     'propforge_resolution': 512,
     'propforge_samples': 23,
@@ -67,8 +67,8 @@ def object_snapshot():
     return json.loads(json.dumps(result))
 
 
-def settings_snapshot():
-    return {scene.name: {key: getattr(scene, key) for key in SETTINGS}
+def settings_snapshot(keys):
+    return {scene.name: {key: getattr(scene, key) for key in keys}
             for scene in bpy.data.scenes}
 
 
@@ -81,7 +81,10 @@ def assert_user_data(fixture):
 
 def create_fixture(output, version):
     package = installed_package(output, version)
-    assert set(SETTINGS) == set(package.properties.PROPS), 'Fixture must cover every v0.2 scene property'
+    settings = SETTINGS.copy()
+    if version == '1.0.0':
+        settings['propforge_topology_triangle_budget'] = 12345
+    assert set(settings) == set(package.properties.PROPS), 'Fixture must cover every scene property'
     bpy.ops.object.select_all(action='SELECT')
     bpy.ops.object.delete(use_global=False)
     bpy.ops.mesh.primitive_cube_add()
@@ -103,26 +106,28 @@ def create_fixture(output, version):
     notes.write('A user-authored note that extension upgrades must preserve.\n')
     second = bpy.data.scenes.new('Another User Scene')
     for scene in bpy.data.scenes:
-        for key, value in SETTINGS.items():
+        for key, value in settings.items():
             setattr(scene, key, value)
     second.propforge_texture_px = 1024
     second.propforge_render_device = 'CPU'
     second.propforge_export_preset = 'UNITY'
     second.propforge_batch_uv = False
     bpy.context.view_layer.update()
-    fixture = dict(version=version, settings=settings_snapshot(), objects=object_snapshot(),
+    fixture = dict(version=version, settings=settings_snapshot(settings), objects=object_snapshot(),
                    user_notes=notes.as_string(), properties=list(package.properties.PROPS),
                    classes=[cls.__name__ for cls in package._CLASSES])
     assert bpy.ops.wm.save_as_mainfile(filepath=str(output / 'upgrade-source.blend')) == {'FINISHED'}
     write_json(output / 'fixture.json', fixture)
-    print('[Upgrade smoke] v0.2 scene saved with all settings and user data', flush=True)
+    print(f'[Upgrade smoke] v{version} scene saved with all settings and user data', flush=True)
 
 
 def verify_upgrade(output, version):
     package = installed_package(output, version)
     fixture = json.loads((output / 'fixture.json').read_text(encoding='utf-8'))
     assert bpy.ops.wm.open_mainfile(filepath=str(output / 'upgrade-source.blend'), load_ui=False) == {'FINISHED'}
-    assert settings_snapshot() == fixture['settings'], 'Settings did not survive upgrade/open'
+    assert settings_snapshot(fixture['properties']) == fixture['settings'], 'Settings did not survive upgrade/open'
+    if fixture['version'] == '0.2.0':
+        assert all(scene.propforge_topology_triangle_budget == 0 for scene in bpy.data.scenes)
     assert_user_data(fixture)
     scene = bpy.context.scene
     assert bpy.ops.propforge.topology_check() == {'FINISHED'}
@@ -132,6 +137,13 @@ def verify_upgrade(output, version):
     assert export.is_file() and export.stat().st_size > 100
     assert scene.propforge_export_preset == 'GODOT', 'Legacy export changed the chosen preset'
     assert_user_data(fixture)
+    extra_checks = []
+    if version == '1.0.1':
+        assert bpy.ops.propforge.export_preset() == {'FINISHED'}, 'GLB export failed after upgrade'
+        glb = output / 'export' / 'Godot' / 'UpgradeAsset.glb'
+        assert glb.read_bytes().startswith(b'glTF')
+        assert_user_data(fixture)
+        extra_checks.append('godot-export')
     classes = [cls.__name__ for cls in package._CLASSES]
     properties = list(package.properties.PROPS)
     addon_utils.disable(MODULE, default_set=True)
@@ -156,7 +168,7 @@ def verify_upgrade(output, version):
                scenes_checked=len(fixture['settings']), legacy_export=str(export),
                classes=classes, properties=properties,
                checks=['restart', 'old-scene-open', 'all-old-settings', 'user-data',
-                       'legacy-operators', 'topology', 'legacy-export', 'disable-reenable']))
+                       'legacy-operators', 'topology', 'legacy-export', 'disable-reenable'] + extra_checks))
     print('[Upgrade smoke] old scene, settings, legacy operations, disable/re-enable -> OK', flush=True)
 
 

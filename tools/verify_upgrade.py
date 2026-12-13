@@ -1,8 +1,8 @@
-"""Verify a real v0.2.0 to v1.0.0 ZIP upgrade in a disposable offline profile.
+"""Verify a published PropForge ZIP upgrade in a disposable offline profile.
 
 Run inside Blender with --background --factory-startup --offline-mode
 --python-exit-code 1 --python tools/verify_upgrade.py --
---from-zip dist/propforge-0.2.0.zip --to-zip dist/propforge-1.0.0.zip.
+--from-zip dist/propforge-1.0.0.zip --to-zip dist/propforge-1.0.1.zip.
 """
 import argparse
 from datetime import datetime, timezone
@@ -20,6 +20,12 @@ import bpy
 
 
 PUBLISHED_V020_SHA256 = 'a96527c935a74c6aa4a6ad001b10a2c14dab365b14ba358af1bc4437b81e6df3'
+PUBLISHED_V100_SHA256 = '4911152cd1d5b55c34595a2fd6d47dde2d43936f678c9ec59f6e871c5ca0a337'
+UPGRADE_PATHS = {
+    ('0.2.0', '1.0.0'): PUBLISHED_V020_SHA256,
+    ('0.2.0', '1.0.1'): PUBLISHED_V020_SHA256,
+    ('1.0.0', '1.0.1'): PUBLISHED_V100_SHA256,
+}
 
 
 def sha256(path):
@@ -37,9 +43,9 @@ def verify(args, root):
     new_package = args.to_zip.resolve(strict=True)
     old_manifest, new_manifest = manifest(old_package), manifest(new_package)
     assert old_manifest['id'] == new_manifest['id'] == 'propforge'
-    assert old_manifest['version'] == '0.2.0'
-    assert new_manifest['version'] == '1.0.0', 'This gate verifies the stable v1.0.0 upgrade'
-    assert sha256(old_package) == PUBLISHED_V020_SHA256, 'Baseline differs from published v0.2.0 ZIP'
+    versions = (old_manifest['version'], new_manifest['version'])
+    assert versions in UPGRADE_PATHS, f'Unsupported upgrade path: {versions}'
+    assert sha256(old_package) == UPGRADE_PATHS[versions], 'Baseline differs from published ZIP'
     output = root / 'tests' / '_output' / 'upgrade'
     output.mkdir(parents=True, exist_ok=True)
     run = Path(tempfile.mkdtemp(prefix='verify-', dir=output))
@@ -69,15 +75,15 @@ def verify(args, root):
 
     execute('create-repository', ['--command', 'extension', 'repo-add', 'upgrade_test',
                                   '--directory', str(run / 'installed'), '--clear-all'])
-    execute('install-v020', ['--command', 'extension', 'install-file', str(old_package),
+    execute('install-old', ['--command', 'extension', 'install-file', str(old_package),
                               '--repo', 'upgrade_test', '--enable'])
     smoke('create', old_manifest['version'])
     saved_scene = run / 'upgrade-source.blend'
     saved_hash = sha256(saved_scene)
-    execute('upgrade-v100', ['--command', 'extension', 'install-file', str(new_package),
+    execute('upgrade', ['--command', 'extension', 'install-file', str(new_package),
                               '--repo', 'upgrade_test', '--enable'])
     smoke('upgraded', new_manifest['version'])
-    execute('remove-v100', ['--command', 'extension', 'remove', 'upgrade_test.propforge'])
+    execute('remove', ['--command', 'extension', 'remove', 'upgrade_test.propforge'])
     smoke('removed')
     assert sha256(saved_scene) == saved_hash, 'Upgrade workflow rewrote the original saved scene'
     return dict(result='PASS', blender=bpy.app.version_string, blender_build=bpy.app.build_hash.decode(),
@@ -103,7 +109,8 @@ def main():
     report.write_text(json.dumps(evidence, indent=2) + '\n', encoding='utf-8')
     try:
         evidence.update(verify(args, root))
-        print('[Upgrade verification] v0.2.0 -> v1.0.0, settings, user data, removal -> OK', flush=True)
+        print(f"[Upgrade verification] {evidence['from_version']} -> {evidence['to_version']}, "
+              "settings, user data, removal -> OK", flush=True)
     except BaseException as error:
         evidence.update(result='FAIL', error=str(error))
         raise

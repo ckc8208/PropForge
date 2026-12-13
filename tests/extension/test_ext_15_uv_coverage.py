@@ -47,6 +47,30 @@ class UVCoverageTests(unittest.TestCase):
         self.assertEqual(self.geometry._tile_coverage(triangles, resolution=32),
                          brute_coverage(triangles, 32))
 
+    def test_mixed_winding_counts_shared_sample_centers_once(self):
+        first, second = rect(0, 0, 1, 1)
+        mixed = [first, second[::-1]]
+        resolution = 17  # Sample centers lie on the shared diagonal.
+        expected = brute_coverage(mixed, resolution)
+        self.assertEqual(expected, 1.0)
+        for triangles in (mixed, mixed[::-1]):
+            with self.subTest(triangles=triangles):
+                self.assertEqual(self.geometry._tile_coverage(triangles, resolution),
+                                 expected)
+
+    def test_mixed_winding_matches_reference_when_partly_outside_tile(self):
+        # Keep the shared diagonal on sample centers even after clipping.
+        first, second = rect(-.25, -.25, .625, .625)
+        mixed = [first[::-1], second]
+        resolution = 17
+        expected = brute_coverage(mixed, resolution)
+        self.assertGreater(expected, 0.0)
+        self.assertLess(expected, 1.0)
+        for triangles in (mixed, mixed[::-1]):
+            with self.subTest(triangles=triangles):
+                self.assertEqual(self.geometry._tile_coverage(triangles, resolution),
+                                 expected)
+
     def test_degenerate_nonfinite_and_subpixel_geometry(self):
         triangles = [((0, 0), (0, 0), (0, 0)),
                      ((float('nan'), 0), (1, 0), (0, 1))]

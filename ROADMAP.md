@@ -1,5 +1,10 @@
 # PropForge roadmap
 
+## Export follow-up — 2026-12-13
+
+- The v1.0.1 patch limits Godot exports to the temporary scene. Check additional multi-object workflows on macOS and Linux.
+- Follow up on Linux evidence and the Godot checker's missing-mesh and missing-material cases. Collect native [Unity](https://github.com/ckc8208/PropForge/issues/8) and [Unreal Engine](https://github.com/ckc8208/PropForge/issues/9) results.
+
 ## Contributor readiness — 2026-12-12
 
 Use the [field radio](examples/field-radio/) to reproduce a budget warning and UV findings, compare platforms and check native game-engine imports. Record exact versions, importer options and observed dimensions. Prioritize fixes based on reproducible reports. See [open issues](https://github.com/ckc8208/PropForge/issues) and [how to contribute](CONTRIBUTING.md).

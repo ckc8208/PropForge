@@ -2,7 +2,7 @@
 
 Check a static game prop for mesh and UV problems, render six review images and export to FBX or GLB from one Blender sidebar. PropForge runs offline in **Blender 5.3+** with no extra packages. [GPL-3.0-or-later](LICENSE)
 
-**[Download v1.0.0 for Blender](https://github.com/ckc8208/PropForge/releases/download/v1.0.0/propforge-1.0.0.zip)** · [Try the field radio](examples/field-radio/) · [Report a problem](https://github.com/ckc8208/PropForge/issues/new/choose) · [Contribute](CONTRIBUTING.md)
+**[Download v1.0.1 for Blender](https://github.com/ckc8208/PropForge/releases/download/v1.0.1/propforge-1.0.1.zip)** · [Try the field radio](examples/field-radio/) · [Report a problem](https://github.com/ckc8208/PropForge/issues/new/choose) · [Contribute](CONTRIBUTING.md)
 
 | Shaded view | Silhouette | Clay |
 | :---: | :---: | :---: |
@@ -12,7 +12,7 @@ These images came from one **Review Renders** run. Inspect the [triangle budget 
 
 ## Install
 
-1. Download `propforge-1.0.0.zip` from the [release assets](https://github.com/ckc8208/PropForge/releases/tag/v1.0.0). Leave it zipped. The GitHub source archives are for development.
+1. Download `propforge-1.0.1.zip` from the [release assets](https://github.com/ckc8208/PropForge/releases/tag/v1.0.1). Leave it zipped. The GitHub source archives are for development.
 2. In Blender, open **Edit > Preferences > Get Extensions**. Use the top-right menu to choose **Install from Disk…**, then select the ZIP.
 3. Enable **PropForge**. In the 3D Viewport, press `N` and open the **PropForge** tab.
 
@@ -47,8 +47,9 @@ The scripting operators are `bpy.ops.propforge.render`, `uv_check`, `topology_ch
 
 ## Tested scope and limits
 
-- Windows with Blender 5.3.0 and 5.3.1 was used for the release validation. Other platforms and Blender versions remain unverified beyond the scoped Linux Godot check below.
-- All three presets were round-tripped through Blender's importers. The Godot GLB preset was also checked in Godot 4.8 on Linux with default import settings (dimensions, pivot, facing and materials matched; see the [field radio Godot check](examples/field-radio/GODOT.md)). Native Unreal and Unity imports remain unverified, as do other Godot versions and platforms. The tools target static meshes. Realize Geometry Nodes instances before review or export.
+- Windows with Blender 5.3.0 and 5.3.1 was used for validation. Other platforms and Blender versions remain unverified beyond the scoped Godot checks below.
+- All three presets were round-tripped through Blender's importers. The field radio GLB was also checked in Godot 4.8 headless on Windows, and on Linux with default import settings (dimensions, pivot, facing and materials matched; see the [field radio Godot check](examples/field-radio/GODOT.md) and the [numeric import checks and limitations](DEVELOPMENT_REPORT.md)). Native Unreal and Unity imports remain unverified, as do other Godot versions and platforms. The tools target static meshes. Realize Geometry Nodes instances before review or export.
+- **Using v1.0.0?** Update to v1.0.1 before exporting GLB files from scenes with multiple objects. The patch fixes a Blender crash by limiting the exporter to PropForge’s temporary scene.
 - Topology checks do not weld or select geometry, detect self-intersections, or detect non-manifold fans connected only by a vertex. UV auditing covers UV0 only.
 - Batch runs synchronously and long renders can keep Blender busy. GPU rendering depends on the installed drivers. PropForge enables the non-CPU devices of its chosen backend for the duration of the render.
 
@@ -60,7 +61,7 @@ For the complete local workflow, run `./tools/release_candidate.ps1 -RequireGpu`
 $blender = "C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe"
 .\tests\run_tests.ps1 -Blender $blender -Suite all -VerboseTests
 .\tools\build_extension.ps1 -Blender $blender
-& $blender --background --factory-startup --offline-mode --python-exit-code 1 --python tools/verify_release.py -- --zip dist/propforge-1.0.0.zip
+& $blender --background --factory-startup --offline-mode --python-exit-code 1 --python tools/verify_release.py -- --zip dist/propforge-1.0.1.zip
 ```
 
 The test runner accepts `-Suite baseline|extension|all`. Use `-Fast` to skip the slow render, export and packaging tests or `-AllowOtherVersion` to test a different Blender version. The PowerShell scripts accept `BLENDER_EXE` or `blender` on `PATH`. The build writes the validated ZIP and SHA-256 checksum to `dist/`. The smoke test runs from the installed ZIP in a disposable offline Blender profile and writes evidence to `tests/_output/`. See [the development report](DEVELOPMENT_REPORT.md) and [changelog](CHANGELOG.md).
